@@ -64,7 +64,11 @@ to <code><a href="cpn.html">cpn()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Optional additional objects of class <code>cpn</code> for model comparison.</p></dd>
+<dd><p>Optional additional objects of class <code>cpn</code> for model comparison.</p>
+<p>The <code>Deviance</code> column is the likelihood ratio statistic
+(twice the change in log-likelihood). Because <code>mu</code> and <code>sigma</code>
+are re-estimated in every model, it differs from the change in
+<code>Resid. Dev</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -94,9 +98,9 @@ then compares their deviances using chi-squared tests.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>k_max is too small for the fitted Poisson means; increase k_max</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Term     Df Deviance Resid. Df Resid. Dev   Pr(&gt;Chi) Signif</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Residuals                        97      478.2                  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         x1      1   6.7993        96      471.4  0.0091193     **</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         x2      1   21.657        95     449.74 3.2607e-06    ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Residuals                        97      112.3                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         x1      1   6.7993        96     108.16  0.0091193     **</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         x2      1   21.657        95     98.288 3.2607e-06    ***</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
 <span class="r-in"><span></span></span>
@@ -106,8 +110,8 @@ then compares their deviances using chi-squared tests.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>k_max is too small for the fitted Poisson means; increase k_max</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit1</span>, <span class="va">fit2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Model Resid. Df Resid. Dev     Df Deviance   Pr(&gt;Chi) Signif</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Model 1        95     449.74                                  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Model 2        96      471.4      1   21.657 3.2607e-06    ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Model 1        95     98.288                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Model 2        96     108.16      1   21.657 3.2607e-06    ***</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
 <span class="r-in"><span></span></span>

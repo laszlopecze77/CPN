@@ -23,7 +23,7 @@
 - [`cpn_neg_log_likelihood()`](https://laszlopecze77.github.io/CPN/reference/cpn_neg_log_likelihood.md)
   : Negative Log-Likelihood for Compound Poisson-Normal Regression
 
-- [`emm_basis.cpn()`](https://laszlopecze77.github.io/CPN/reference/emm_basis.cpn.md)
+- [`emm_basis(`*`<cpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/emm_basis.cpn.md)
   : Basis for Estimated Marginal Means for Compound Poisson-Normal
   Models
 

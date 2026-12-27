@@ -75,7 +75,9 @@ An object of class `"cpn"` containing the following components:
 
 - deviance_residuals:
 
-  Vector of deviance residuals.
+  Deviance residuals. Each compares the fitted log-likelihood with the
+  largest value any Poisson mean could give that observation, with `mu`
+  and `sigma` held at their estimates.
 
 - fitted_values:
 
@@ -149,8 +151,8 @@ summary(fit)
 #> cpn(formula = y ~ x1 + x2, data = data)
 #> 
 #> Deviance Residuals:
-#>    Min     1Q Median     3Q    Max 
-#> -2.871 -2.059 -1.268  2.181  3.745 
+#>     Min      1Q  Median      3Q     Max 
+#> -2.1857 -0.8537 -0.1440  0.5428  2.7565 
 #> 
 #> Coefficients:
 #>             Estimate Std.Error z.value      Pr.z    
@@ -163,7 +165,7 @@ summary(fit)
 #> Estimated mu parameter: 0.9604
 #> Estimated sigma parameter: 1.7062
 #> 
-#> Null deviance: 478.20 on 99 degrees of freedom
-#> Residual deviance: 449.74 on 95 degrees of freedom
+#> Null deviance: 112.30 on 99 degrees of freedom
+#> Residual deviance: 98.29 on 95 degrees of freedom
 #> AIC: 459.74
 ```

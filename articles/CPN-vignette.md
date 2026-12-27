@@ -141,8 +141,8 @@ summary(fit)
 # cpn(formula = y ~ x1 + x2, data = data)
 # 
 # Deviance Residuals:
-#    Min     1Q Median     3Q    Max 
-# -2.871 -2.059 -1.268  2.181  3.745 
+#     Min      1Q  Median      3Q     Max 
+# -2.1857 -0.8537 -0.1440  0.5428  2.7565 
 # 
 # Coefficients:
 #             Estimate Std.Error z.value      Pr.z    
@@ -155,8 +155,8 @@ summary(fit)
 # Estimated mu parameter: 0.9604
 # Estimated sigma parameter: 1.7062
 # 
-# Null deviance: 478.20 on 99 degrees of freedom
-# Residual deviance: 449.74 on 95 degrees of freedom
+# Null deviance: 112.30 on 99 degrees of freedom
+# Residual deviance: 98.29 on 95 degrees of freedom
 # AIC: 459.74
 ```
 
@@ -211,8 +211,8 @@ plot(fit)
 ``` r
 
 residuals(fit)[1:10]
-#  [1] -2.215637 -1.930233 -1.997984  2.411523  2.144999 -2.766350  2.736951
-#  [8]  2.297333 -2.398680 -2.008670
+#  [1] -0.25261274 -1.93023318 -0.07225362  0.95829276  0.49272534 -0.03935493
+#  [7]  1.70465838  0.85678723 -0.11045099 -0.20645550
 ```
 
 ## Likelihood and Information Criteria
@@ -252,9 +252,9 @@ anova(fit)
 # Warning in cpn(current_formula, data = data, k_max = x$k_max): k_max is too
 # small for the fitted Poisson means; increase k_max
 #       Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
-#  Residuals                        97      478.2                  
-#         x1      1   6.7993        96      471.4  0.0091193     **
-#         x2      1   21.657        95     449.74 3.2607e-06    ***
+#  Residuals                        97      112.3                  
+#         x1      1   6.7993        96     108.16  0.0091193     **
+#         x2      1   21.657        95     98.288 3.2607e-06    ***
 # ---
 # Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
@@ -270,8 +270,8 @@ fit2 <- update(fit, . ~ . - x2)
 
 anova(fit, fit2)  # Likelihood ratio test
 #    Model Resid. Df Resid. Dev     Df Deviance   Pr(>Chi) Signif
-#  Model 1        95     449.74                                  
-#  Model 2        96      471.4      1   21.657 3.2607e-06    ***
+#  Model 1        95     98.288                                  
+#  Model 2        96     108.16      1   21.657 3.2607e-06    ***
 # ---
 # Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```

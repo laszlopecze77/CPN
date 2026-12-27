@@ -7,7 +7,8 @@ used by the emmeans package to interface with models of class `"cpn"`.
 ## Usage
 
 ``` r
-emm_basis.cpn(object, trms, xlev, grid, ...)
+# S3 method for class 'cpn'
+emm_basis(object, trms, xlev, grid, ...)
 ```
 
 ## Arguments
@@ -15,7 +16,7 @@ emm_basis.cpn(object, trms, xlev, grid, ...)
 - object:
 
   A fitted model object of class `"cpn"` returned by a call to e.g.,
-  `cpn5()`.
+  [`cpn()`](https://laszlopecze77.github.io/CPN/reference/cpn.md).
 
 - trms:
 

@@ -217,8 +217,8 @@ component) and model fit statistics like AIC.</p>
 <span><span class="co"># cpn(formula = y ~ x1 + x2, data = data)</span></span>
 <span><span class="co"># </span></span>
 <span><span class="co"># Deviance Residuals:</span></span>
-<span><span class="co">#    Min     1Q Median     3Q    Max </span></span>
-<span><span class="co"># -2.871 -2.059 -1.268  2.181  3.745 </span></span>
+<span><span class="co">#     Min      1Q  Median      3Q     Max </span></span>
+<span><span class="co"># -2.1857 -0.8537 -0.1440  0.5428  2.7565 </span></span>
 <span><span class="co"># </span></span>
 <span><span class="co"># Coefficients:</span></span>
 <span><span class="co">#             Estimate Std.Error z.value      Pr.z    </span></span>
@@ -231,8 +231,8 @@ component) and model fit statistics like AIC.</p>
 <span><span class="co"># Estimated mu parameter: 0.9604</span></span>
 <span><span class="co"># Estimated sigma parameter: 1.7062</span></span>
 <span><span class="co"># </span></span>
-<span><span class="co"># Null deviance: 478.20 on 99 degrees of freedom</span></span>
-<span><span class="co"># Residual deviance: 449.74 on 95 degrees of freedom</span></span>
+<span><span class="co"># Null deviance: 112.30 on 99 degrees of freedom</span></span>
+<span><span class="co"># Residual deviance: 98.29 on 95 degrees of freedom</span></span>
 <span><span class="co"># AIC: 459.74</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -278,8 +278,8 @@ issues like non-linearity or outliers.</p>
 <p><img src="CPN-vignette_files/figure-html/diagnostics-1.png" class="r-plt" alt="" width="700"></p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span>
-<span><span class="co">#  [1] -2.215637 -1.930233 -1.997984  2.411523  2.144999 -2.766350  2.736951</span></span>
-<span><span class="co">#  [8]  2.297333 -2.398680 -2.008670</span></span></code></pre></div>
+<span><span class="co">#  [1] -0.25261274 -1.93023318 -0.07225362  0.95829276  0.49272534 -0.03935493</span></span>
+<span><span class="co">#  [7]  1.70465838  0.85678723 -0.11045099 -0.20645550</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="likelihood-and-information-criteria">Likelihood and Information Criteria<a class="anchor" aria-label="anchor" href="#likelihood-and-information-criteria"></a>
@@ -313,9 +313,9 @@ model’s fit, based on the order in which they appear in the formula.</p>
 <span><span class="co"># Warning in cpn(current_formula, data = data, k_max = x$k_max): k_max is too</span></span>
 <span><span class="co"># small for the fitted Poisson means; increase k_max</span></span>
 <span><span class="co">#       Term     Df Deviance Resid. Df Resid. Dev   Pr(&gt;Chi) Signif</span></span>
-<span><span class="co">#  Residuals                        97      478.2                  </span></span>
-<span><span class="co">#         x1      1   6.7993        96      471.4  0.0091193     **</span></span>
-<span><span class="co">#         x2      1   21.657        95     449.74 3.2607e-06    ***</span></span>
+<span><span class="co">#  Residuals                        97      112.3                  </span></span>
+<span><span class="co">#         x1      1   6.7993        96     108.16  0.0091193     **</span></span>
+<span><span class="co">#         x2      1   21.657        95     98.288 3.2607e-06    ***</span></span>
 <span><span class="co"># ---</span></span>
 <span><span class="co"># Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
 </div>
@@ -329,8 +329,8 @@ models using the likelihood ratio test:</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">fit2</span><span class="op">)</span>  <span class="co"># Likelihood ratio test</span></span>
 <span><span class="co">#    Model Resid. Df Resid. Dev     Df Deviance   Pr(&gt;Chi) Signif</span></span>
-<span><span class="co">#  Model 1        95     449.74                                  </span></span>
-<span><span class="co">#  Model 2        96      471.4      1   21.657 3.2607e-06    ***</span></span>
+<span><span class="co">#  Model 1        95     98.288                                  </span></span>
+<span><span class="co">#  Model 2        96     108.16      1   21.657 3.2607e-06    ***</span></span>
 <span><span class="co"># ---</span></span>
 <span><span class="co"># Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
 </div>

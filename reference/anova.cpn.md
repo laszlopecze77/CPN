@@ -26,6 +26,10 @@ anova(object, ...)
 
   Optional additional objects of class `cpn` for model comparison.
 
+  The `Deviance` column is the likelihood ratio statistic (twice the
+  change in log-likelihood). Because `mu` and `sigma` are re-estimated
+  in every model, it differs from the change in `Resid. Dev`.
+
 ## Value
 
 An object of class `"anova"` inheriting from `"data.frame"`, containing:
@@ -56,9 +60,9 @@ fit <- cpn(y ~ x1 + x2, data = data)
 anova(fit)
 #> Warning: k_max is too small for the fitted Poisson means; increase k_max
 #>       Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
-#>  Residuals                        97      478.2                  
-#>         x1      1   6.7993        96      471.4  0.0091193     **
-#>         x2      1   21.657        95     449.74 3.2607e-06    ***
+#>  Residuals                        97      112.3                  
+#>         x1      1   6.7993        96     108.16  0.0091193     **
+#>         x2      1   21.657        95     98.288 3.2607e-06    ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -68,8 +72,8 @@ fit2 <- cpn(y ~ x1 + x2, data = data)
 #> Warning: k_max is too small for the fitted Poisson means; increase k_max
 anova(fit1, fit2)
 #>    Model Resid. Df Resid. Dev     Df Deviance   Pr(>Chi) Signif
-#>  Model 1        95     449.74                                  
-#>  Model 2        96      471.4      1   21.657 3.2607e-06    ***
+#>  Model 1        95     98.288                                  
+#>  Model 2        96     108.16      1   21.657 3.2607e-06    ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
