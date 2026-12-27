@@ -73,9 +73,6 @@ To use the function, load the package:
 ``` r
 
 library(CPN)
-# Registered S3 method overwritten by 'CPN':
-#   method         from
-#   plot.mcmc.list coda
 ```
 
 ## Simulating Data
@@ -126,6 +123,8 @@ function of predictors x1 (categorical) and x2 (continuous).
 ``` r
 
 fit <- cpn(y ~ x1 + x2, data = data)
+# Warning in cpn(y ~ x1 + x2, data = data): k_max is too small for the fitted
+# Poisson means; increase k_max
 ```
 
 ## Summary of Results
@@ -250,6 +249,8 @@ model’s fit, based on the order in which they appear in the formula.
 ``` r
 
 anova(fit)
+# Warning in cpn(current_formula, data = data, k_max = x$k_max): k_max is too
+# small for the fitted Poisson means; increase k_max
 #       Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
 #  Residuals                        97      478.2                  
 #         x1      1   6.7993        96      471.4  0.0091193     **
@@ -312,12 +313,12 @@ predict(fit, type = "response")[1:5]
 
 # Confidence intervals for response predictions
 predict(fit, type = "response", interval = "confidence")[1:5, ]
-#        fit       lwr      upr
-# 1 2.080966 1.1480450 3.013886
-# 2 1.789137 0.9818683 2.596405
-# 3 1.775451 0.9737245 2.577178
-# 4 2.061602 0.8878883 3.235316
-# 5 1.609635 0.8726490 2.346622
+#        fit      lwr      upr
+# 1 2.080966 1.379509 2.782423
+# 2 1.789137 1.163118 2.415155
+# 3 1.775451 1.152607 2.398296
+# 4 2.061602 1.063355 3.059849
+# 5 1.609635 1.023017 2.196254
 ```
 
 ### Predicting on New Data
@@ -353,10 +354,10 @@ predict(fit, newdata = new_df, type = "rate", interval = "confidence")
 # Predictions on the response scale (μ × exp(η))
 predict(fit, newdata = new_df, type = "response", interval = "confidence")
 #         fit       lwr      upr
-# 1 1.3895811 0.7321623 2.047000
-# 2 1.6320268 0.8865513 2.377502
-# 3 0.8428212 0.4025486 1.283094
-# 4 0.8428212 0.4025486 1.283094
+# 1 1.3895811 0.8459619 1.933200
+# 2 1.6320268 1.0407399 2.223314
+# 3 0.8428212 0.4475684 1.238074
+# 4 0.8428212 0.4475684 1.238074
 ```
 
 ### Confidence Intervals

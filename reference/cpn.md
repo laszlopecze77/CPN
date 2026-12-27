@@ -1,8 +1,8 @@
 # Compound Poisson-Normal Regression
 
 Fits a Compound Poisson-Normal (CPN) regression model to the response
-variable using maximum likelihood estimation via the Nelder-Mead method
-(Nelder and Mead 1965) .
+variable using maximum likelihood estimation via the Nelder-Mead method,
+with several starting values and restarts (Nelder and Mead 1965) .
 
 ## Usage
 
@@ -24,13 +24,13 @@ cpn(formula, data = NULL, mu_init = NULL, sigma_init = NULL, k_max = 10)
 
 - mu_init:
 
-  Optional initial value for the Normal mean parameter. If `NULL`, it is
-  set to the sample mean of `y`.
+  Optional initial value for the Normal mean parameter. If `NULL`,
+  moment-based starting values are used.
 
 - sigma_init:
 
   Optional initial value for the Normal standard deviation. If `NULL`,
-  it is set to the sample standard deviation of `y`.
+  moment-based starting values are used.
 
 - k_max:
 
@@ -85,6 +85,14 @@ An object of class `"cpn"` containing the following components:
 
   Negative log-likelihood at the optimum.
 
+- convergence:
+
+  0 if the fit was stable after restarts, otherwise 1.
+
+- message:
+
+  Description of the convergence status.
+
 - null_deviance:
 
   Null model deviance.
@@ -120,7 +128,7 @@ The optimization is performed via maximum likelihood using the
 Nelder-Mead method. Standard errors are computed via the observed
 information matrix using numerical Hessian. If the Hessian is singular
 or not positive definite, a warning is issued and standard errors are
-returned as `NA`.
+returned as `NA`. Rank-deficient design matrices are rejected.
 
 ## References
 
@@ -135,6 +143,7 @@ set.seed(123)
 data <- simulate_cpn_data()
 
 fit <- cpn(y ~ x1 + x2, data = data)
+#> Warning: k_max is too small for the fitted Poisson means; increase k_max
 summary(fit)
 #> Call:
 #> cpn(formula = y ~ x1 + x2, data = data)

@@ -6,7 +6,7 @@ response is assumed to follow a Compound Poisson-Normal distribution.
 ## Usage
 
 ``` r
-cpn_neg_log_likelihood(beta_mu_sigma, X, y, k_max = 10)
+cpn_neg_log_likelihood(beta_mu_sigma, X, y, k_max = 10, offset = 0)
 ```
 
 ## Arguments
@@ -30,6 +30,10 @@ cpn_neg_log_likelihood(beta_mu_sigma, X, y, k_max = 10)
 
   Integer. Maximum number of Poisson events to consider for truncation
   in likelihood approximation (default is 10).
+
+- offset:
+
+  Numeric. Offset added to the log of the Poisson mean (default is 0).
 
 ## Value
 

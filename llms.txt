@@ -80,11 +80,11 @@ Development dependencies:
 - [`logLik(`*`<cpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/logLik.cpn.md)
   : Extract Log-Likelihood from a CPN Model
 
+- [`plot(`*`<bcpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/plot.bcpn.md)
+  : Plot Posterior Distributions of Expected Means from bCPN Model
+
 - [`plot(`*`<cpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/plot.cpn.md)
   : Plot Diagnostics for a CPN Model
-
-- [`plot(`*`<mcmc.list>`*`)`](https://laszlopecze77.github.io/CPN/reference/plot.mcmc.list.md)
-  : Plot Posterior Distributions of Expected Means from bCPN Model
 
 - [`predict(`*`<cpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/predict.cpn.md)
   : Predict Method for CPN Model Objects
