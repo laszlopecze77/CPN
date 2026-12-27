@@ -14,10 +14,10 @@ variables in the model. If not found in \code{data}, the variables are
 taken from the environment from which \code{cpn} is called.}
 
 \item{mu_init}{Optional initial value for the Normal mean parameter.
-If \code{NULL}, it is set to the sample mean of \code{y}.}
+If \code{NULL}, moment-based starting values are used.}
 
 \item{sigma_init}{Optional initial value for the Normal standard deviation.
-If \code{NULL}, it is set to the sample standard deviation of \code{y}.}
+If \code{NULL}, moment-based starting values are used.}
 
 \item{k_max}{Upper limit of summation used in approximating the Poisson
 convolution. Should be between 10 and 100. Default is 10.}
@@ -35,6 +35,8 @@ An object of class \code{"cpn"} containing the following components:
 \item{deviance_residuals}{Vector of deviance residuals.}
 \item{fitted_values}{Fitted values (Poisson mean times Normal mean).}
 \item{neg_log_likelihood}{Negative log-likelihood at the optimum.}
+\item{convergence}{0 if the fit was stable after restarts, otherwise 1.}
+\item{message}{Description of the convergence status.}
 \item{null_deviance}{Null model deviance.}
 \item{residual_deviance}{Residual deviance of the fitted model.}
 \item{df_null}{Degrees of freedom for the null model.}
@@ -44,7 +46,8 @@ An object of class \code{"cpn"} containing the following components:
 }
 \description{
 Fits a Compound Poisson-Normal (CPN) regression model to the response
-variable using maximum likelihood estimation via the Nelder-Mead method
+variable using maximum likelihood estimation via the Nelder-Mead method,
+with several starting values and restarts
 \insertCite{Nelder1965}{CPN}.
 }
 \details{
@@ -57,6 +60,7 @@ The optimization is performed via maximum likelihood using the Nelder-Mead
 method. Standard errors are computed via the observed information matrix
 using numerical Hessian. If the Hessian is singular or not positive
 definite, a warning is issued and standard errors are returned as \code{NA}.
+Rank-deficient design matrices are rejected.
 }
 \examples{
 set.seed(123)

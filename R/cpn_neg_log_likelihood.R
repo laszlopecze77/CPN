@@ -11,6 +11,8 @@
 #' @param y Numeric vector. The observed responses.
 #' @param k_max Integer. Maximum number of Poisson events to consider for
 #'   truncation in likelihood approximation (default is 10).
+#' @param offset Numeric. Offset added to the log of the Poisson mean
+#'   (default is 0).
 #'
 #' @return A numeric value giving the negative log-likelihood. Returns
 #'   `Inf` if invalid parameters are provided or numerical issues occur.
@@ -30,7 +32,8 @@
 cpn_neg_log_likelihood <- function(beta_mu_sigma,
                                    X, # nolint
                                    y,
-                                   k_max = 10) {
+                                   k_max = 10,
+                                   offset = 0) {
   stopifnot(
     !is.na(beta_mu_sigma),
     is.numeric(beta_mu_sigma),
@@ -48,7 +51,7 @@ cpn_neg_log_likelihood <- function(beta_mu_sigma,
   if (sigma <= 0) return(Inf)       # Penalize invalid sigma
 
   # Linear predictor for lambda (log-link)
-  eta <- X %*% beta
+  eta <- X %*% beta + offset
   lambda_vec <- as.vector(exp(eta))  # Observation-specific lambda
 
   # Compute likelihood for all observations at once: P(N = 0) for zeros,

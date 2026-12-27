@@ -131,9 +131,17 @@ h_anova_seq <- function(x) {
   response <- as.character(attr(terms_obj, "variables"))[2]
   data <- x$data
 
+  # Offsets are not terms, so they have to be kept in every refit
+  offsets <- vapply(
+    attr(terms_obj, "offset"),
+    function(i) deparse1(attr(terms_obj, "variables")[[i + 1]]),
+    character(1)
+  )
+
   # Intercept-only model
-  null_formula <- stats::as.formula(paste(response, "~ 1"))
-  fit_prev <- cpn(null_formula, data = data)
+  null_formula <- stats::reformulate(c("1", offsets), response)
+  environment(null_formula) <- environment(x$formula)
+  fit_prev <- cpn(null_formula, data = data, k_max = x$k_max)
   dev_prev <- fit_prev$residual_deviance
   df_prev <- fit_prev$df_residual
 
@@ -149,10 +157,11 @@ h_anova_seq <- function(x) {
 
   for (i in seq_along(term_labels)) {
     term <- term_labels[i]
-    current_formula <- stats::as.formula(
-      paste(response, "~", paste(term_labels[1:i], collapse = " + "))
+    current_formula <- stats::reformulate(
+      c(term_labels[1:i], offsets), response
     )
-    fit_curr <- cpn(current_formula, data = data)
+    environment(current_formula) <- environment(x$formula)
+    fit_curr <- cpn(current_formula, data = data, k_max = x$k_max)
 
     dev_curr <- fit_curr$residual_deviance
     df_curr <- fit_curr$df_residual

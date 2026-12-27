@@ -111,7 +111,7 @@ bcpn <- function(formula,
   } else if (length(terms_rhs) == 1) {
     ## Single binary factor model
     trt_var <- terms_rhs[1]
-    trt <- factor(data[[trt_var]])
+    trt <- factor(mf[[trt_var]]) # same rows as y
     if (nlevels(trt) != 2) {
       stop("Treatment factor must have exactly 2 levels.")
     }
@@ -176,7 +176,10 @@ bcpn <- function(formula,
                              , n.chains = n_chains)
   stats::update(model, burn_in)
 
-  rjags::coda.samples(model, variable.names = monitor_params, n.iter = n_iter)
+  samples <- rjags::coda.samples(model, variable.names = monitor_params,
+                                 n.iter = n_iter)
+  class(samples) <- c("bcpn", class(samples))
+  samples
 }
 
 
@@ -185,7 +188,7 @@ bcpn <- function(formula,
 #' Plots posterior density estimates of the \code{Expected} parameter(s)
 #' from an MCMC output of the \code{bcpn} function.
 #'
-#' @param x An \code{mcmc.list} object containing samples from \code{bcpn}.
+#' @param x A \code{bcpn} object, as returned by \code{bcpn}.
 #' @param param_names Character vector of parameter names to plot. Defaults to
 #'   all \code{Expected} parameters found.
 #' @param col Colors for the density lines.
@@ -197,12 +200,12 @@ bcpn <- function(formula,
 #'
 #' @importFrom graphics abline legend lines text
 #' @export
-plot.mcmc.list <- function(x,
-                           param_names = NULL,
-                           col = c("skyblue", "salmon"),
-                           lwd = 2,
-                           add_medians = TRUE,
-                           ...) {
+plot.bcpn <- function(x,
+                      param_names = NULL,
+                      col = c("skyblue", "salmon"),
+                      lwd = 2,
+                      add_medians = TRUE,
+                      ...) {
 
   mcmc_mat <- as.matrix(x)
 

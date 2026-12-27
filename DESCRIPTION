@@ -31,6 +31,7 @@ Imports:
     stats4
 Suggests: 
     testthat (>= 3.0.0),
+    coda,
     knitr,
     lintr,
     rmarkdown,

@@ -20,5 +20,7 @@
 update.cpn <- function(object, new_formula, data = NULL, ...) {
   new_formula <- stats::update.formula(object$formula, new_formula)
   new_data <- if (!is.null(data)) data else object$data
-  cpn(new_formula, data = new_data, ...)
+  args <- list(...)
+  if (is.null(args$k_max)) args$k_max <- object$k_max
+  do.call(cpn, c(list(new_formula, data = new_data), args))
 }
