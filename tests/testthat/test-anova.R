@@ -4,7 +4,7 @@ test_data <- simulate_cpn_data()
 
 test_that("anova.cpn works with a single model (Type I)", {
 
-  fit <- cpn(y ~ x1 + x2, data = test_data)
+  fit <- cpn(y ~ x1 + x2, data = test_data, k_max = 30)
   aov_tbl <- anova(fit)
 
   expect_s3_class(aov_tbl, "anova.cpn")
@@ -14,9 +14,9 @@ test_that("anova.cpn works with a single model (Type I)", {
 })
 
 test_that("anova.cpn works with multiple nested models", {
-  fit1 <- cpn(y ~ 1, data = test_data)
-  fit2 <- cpn(y ~ x1, data = test_data)
-  fit3 <- cpn(y ~ x1 + x2, data = test_data)
+  fit1 <- cpn(y ~ 1, data = test_data, k_max = 30)
+  fit2 <- cpn(y ~ x1, data = test_data, k_max = 30)
+  fit3 <- cpn(y ~ x1 + x2, data = test_data, k_max = 30)
 
 
   comp_tbl <- anova(fit1, fit2, fit3)
@@ -40,7 +40,7 @@ test_that(
   "anova.cpn produces a valid sequential deviance table for a single model",
   {
     # Fit a full model with two predictors
-    full_model <- cpn(y ~ x1 + x2, data = test_data)
+    full_model <- cpn(y ~ x1 + x2, data = test_data, k_max = 30)
 
     # Run ANOVA sequentially
     aov_seq <- anova(full_model)
