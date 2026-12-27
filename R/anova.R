@@ -8,6 +8,11 @@
 #'   to [cpn()].
 #' @param ... Optional additional objects of class `cpn` for model comparison.
 #'
+#' The \code{Deviance} column is the likelihood ratio statistic
+#' (twice the change in log-likelihood). Because \code{mu} and \code{sigma}
+#' are re-estimated in every model, it differs from the change in
+#' \code{Resid. Dev}.
+#'
 #' @return An object of class `"anova"` inheriting from `"data.frame"`,
 #' containing:
 #' - If one model is provided: sequential deviance table by added terms.
@@ -73,16 +78,20 @@ h_anova_comp <- function(...) {
   # Extract and order by residual df (increasing model complexity)
   df_res <- sapply(models, function(m) m$df_residual)
   dev <- sapply(models, function(m) m$residual_deviance)
+  nll <- sapply(models, function(m) m$neg_log_likelihood)
   n_models <- length(models)
 
   ord <- order(df_res)
   models <- models[ord]
   df_res <- df_res[ord]
   dev <- dev[ord]
+  nll <- nll[ord]
 
   # Compute differences and p-values
   df_diff <- c(NA, diff(df_res))
-  dev_diff <- c(NA, diff(dev))
+  # Likelihood ratio statistic. It is not the difference in residual deviance,
+  # because mu and sigma are re-estimated in every model
+  dev_diff <- c(NA, 2 * diff(nll))
   p_vals <- c(
     NA,
     stats::pchisq(dev_diff[-1], df_diff[-1], lower.tail = FALSE)
@@ -144,6 +153,7 @@ h_anova_seq <- function(x) {
   fit_prev <- cpn(null_formula, data = data, k_max = x$k_max)
   dev_prev <- fit_prev$residual_deviance
   df_prev <- fit_prev$df_residual
+  nll_prev <- fit_prev$neg_log_likelihood
 
   rows <- list()
   rows[[1]] <- list(
@@ -167,7 +177,7 @@ h_anova_seq <- function(x) {
     df_curr <- fit_curr$df_residual
 
     df_diff <- df_prev - df_curr
-    dev_diff <- dev_prev - dev_curr
+    dev_diff <- 2 * (nll_prev - fit_curr$neg_log_likelihood)
     p_val <- if (!is.na(df_diff) && df_diff > 0) {
       stats::pchisq(dev_diff, df = df_diff, lower.tail = FALSE)
     } else {
@@ -183,7 +193,7 @@ h_anova_seq <- function(x) {
       `Pr(>Chi)` = p_val
     )
 
-    dev_prev <- dev_curr
+    nll_prev <- fit_curr$neg_log_likelihood
     df_prev <- df_curr
   }
 

@@ -32,7 +32,9 @@ An object of class \code{"cpn"} containing the following components:
 \item{terms}{The terms object from the model.}
 \item{formula}{The model formula.}
 \item{data}{The original data passed in.}
-\item{deviance_residuals}{Vector of deviance residuals.}
+\item{deviance_residuals}{Deviance residuals. Each compares the fitted
+log-likelihood with the largest value any Poisson mean could give that
+observation, with \code{mu} and \code{sigma} held at their estimates.}
 \item{fitted_values}{Fitted values (Poisson mean times Normal mean).}
 \item{neg_log_likelihood}{Negative log-likelihood at the optimum.}
 \item{convergence}{0 if the fit was stable after restarts, otherwise 1.}

@@ -37,7 +37,9 @@
 #' \item{terms}{The terms object from the model.}
 #' \item{formula}{The model formula.}
 #' \item{data}{The original data passed in.}
-#' \item{deviance_residuals}{Vector of deviance residuals.}
+#' \item{deviance_residuals}{Deviance residuals. Each compares the fitted
+#'   log-likelihood with the largest value any Poisson mean could give that
+#'   observation, with \code{mu} and \code{sigma} held at their estimates.}
 #' \item{fitted_values}{Fitted values (Poisson mean times Normal mean).}
 #' \item{neg_log_likelihood}{Negative log-likelihood at the optimum.}
 #' \item{convergence}{0 if the fit was stable after restarts, otherwise 1.}
@@ -102,7 +104,6 @@ cpn <- function(formula, # nolint: cyclocomp_linter.
   beta_hat <- fit$par
   fit$value <- cpn_neg_log_likelihood(beta_hat, X, y, k_max = k_max,
                                       offset = offset)
-  loglik <- -fit$value
 
   # Compute Hessian and standard errors
 
@@ -142,47 +143,18 @@ cpn <- function(formula, # nolint: cyclocomp_linter.
   mu_hat <- beta_hat["mu"]
   sigma_hat <- beta_hat["sigma"]
 
-  # Compute individual log-likelihood contributions
-  loglik_obs <- function(y_i,
-                         lambda_i,
-                         mu_hat,
-                         sigma_hat,
-                         k_max = k_max) {
-    if (y_i == 0) {
-      log(dpois(0, lambda_i))
-    } else {
-      k_vals <- 1:k_max
-      pois_weights <- dpois(k_vals, lambda_i)
-      norm_vals <- dnorm(
-        y_i,
-        mean = k_vals * mu_hat,
-        sd = sqrt(k_vals) * sigma_hat
-      )
-      log(sum(pois_weights * norm_vals))
-    }
-  }
-
-
-  dev_res <- numeric(length(y))
-  for (i in seq_along(y)) {
-    ll_hat <- loglik_obs(y[i], lambda_hat[i], mu_hat, sigma_hat, k_max)
-    ll_sat <- 0
-    diff <- y[i] - lambda_hat[i] * mu_hat
-    dev_res[i] <- sign(diff) * sqrt(2 * (ll_sat - ll_hat))
-  }
+  dev_res <- cpn_deviance_residuals(y, lambda_hat, mu_hat, sigma_hat, k_max)
 
   # Null model (intercept only)
   X_null <- matrix(1, nrow = nrow(X), ncol = 1) # nolint
   colnames(X_null) <- "(Intercept)" # nolint
   null_par <- fit_cpn_ml(X_null, y, k_max, offset = offset)$par
-  null_fit <- list(
-    value = cpn_neg_log_likelihood(null_par, X_null, y, k_max = k_max,
-                                   offset = offset)
-  )
-  null_loglik <- -null_fit$value
+  null_lambda <- exp(null_par[1] + offset)
 
-  null_deviance <- -2 * null_loglik
-  residual_deviance <- -2 * loglik
+  null_deviance <- sum(cpn_deviance_residuals(
+    y, null_lambda, null_par[2], null_par[3], k_max
+  )^2)
+  residual_deviance <- sum(dev_res^2)
   df_null <- length(y) - 1
   df_residual <- length(y) - length(beta_hat)
 
