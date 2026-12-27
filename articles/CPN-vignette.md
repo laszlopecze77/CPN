@@ -14,48 +14,56 @@ identically distributed (i.i.d.) **normally distributed** amount.
 
 Formally, let:
 
-- $N \sim \text{Poisson}(\lambda)$ denote the number of events,
-- $X_{1},X_{2},\ldots,X_{N}\overset{\text{i.i.d.}}{\sim}\mathcal{N}\left( \mu,\sigma^{2} \right)$,
-  independent of $N$,
+- $`N \sim \text{Poisson}(\lambda)`$ denote the number of events,
+- $`X_1, X_2, \ldots, X_N \overset{\text{i.i.d.}}{\sim} \mathcal{N}(\mu, \sigma^2)`$,
+  independent of $`N`$,
 
 Then the total observed outcome is modeled as a **compound sum**:
 
-$$Y = \sum\limits_{i = 1}^{N}X_{i}$$
+``` math
+Y = \sum_{i=1}^{N} X_i
+```
 
-The resulting distribution of $Y$ is known as the **Compound
+The resulting distribution of $`Y`$ is known as the **Compound
 Poisson-Normal distribution**.
 
 The first two moments of the CPN distribution are:
 
-$${\mathbb{E}}\lbrack Y\rbrack = \lambda\mu,\quad\text{Var}(Y) = \lambda\left( \mu^{2} + \sigma^{2} \right)$$
+``` math
+\mathbb{E}[Y] = \lambda \mu,\quad \text{Var}(Y) = \lambda (\mu^2 + \sigma^2)
+```
 
 These follow from the properties of the compound distribution, combining
 Poisson and Gaussian contributions. The (approximate) probability
-density function (pdf) of $Y$ is:
+density function (pdf) of $`Y`$ is:
 
-$$f_{Y}(y;\lambda,\mu,\sigma) = \begin{cases}
-{e^{- \lambda},} & {{\text{if}\mspace{6mu}}y = 0} \\
- & \\
-{\sum\limits_{k = 1}^{K_{\text{max}}}\frac{e^{- \lambda}\lambda^{k}}{k!} \cdot \frac{1}{\sqrt{2\pi k\sigma^{2}}}\exp\left( - \frac{(y - k\mu)^{2}}{2k\sigma^{2}} \right),} & {{\text{if}\mspace{6mu}}y \neq 0}
-\end{cases}$$
+``` math
+f_Y(y; \lambda, \mu, \sigma) =
+\begin{cases}
+e^{-\lambda}, & \text{if } y = 0 \\\\
+\sum_{k=1}^{K_{\text{max}}} \frac{e^{-\lambda} \lambda^k}{k!} \cdot \frac{1}{\sqrt{2\pi k \sigma^2}} \exp\left( -\frac{(y - k\mu)^2}{2k\sigma^2} \right), & \text{if } y \neq 0
+\end{cases}
+```
 
 **Where:**
 
-- $y$: the observed total from the compound process  
-- $\lambda$: expected number of Poisson events  
-- $\mu$: mean of each normal component  
-- $\sigma$: standard deviation of each normal component  
-- $k$: number of events (from 1 to $K_{\text{max}}$)  
-- $K_{\text{max}}$: maximum number of events used in the approximation
+- $`y`$: the observed total from the compound process  
+- $`\lambda`$: expected number of Poisson events  
+- $`\mu`$: mean of each normal component  
+- $`\sigma`$: standard deviation of each normal component  
+- $`k`$: number of events (from 1 to $`K_{\text{max}}`$)  
+- $`K_{\text{max}}`$: maximum number of events used in the approximation
 
-When $k = 0$, the sum is defined as a point mass at zero, and its
+When $`k = 0`$, the sum is defined as a point mass at zero, and its
 probability is:
 
-$$P(Y = 0) = P(N = 0) = e^{- \lambda}$$
+``` math
+P(Y = 0) = P(N = 0) = e^{-\lambda}
+```
 
 In theory, the compound distribution sums over an infinite range of
 possible Poisson event counts. In practice, this sum must be
-**truncated** at a finite maximum value $K_{\max}$, chosen so that the
+**truncated** at a finite maximum value $`K_{\max}`$, chosen so that the
 remaining tail probability is negligible.
 
 ## Getting Started
@@ -63,6 +71,7 @@ remaining tail probability is negligible.
 To use the function, load the package:
 
 ``` r
+
 library(CPN)
 # Registered S3 method overwritten by 'CPN':
 #   method         from
@@ -76,6 +85,7 @@ both categorical and continuous predictors, and outcomes generated via a
 Poisson count of normally distributed values.
 
 ``` r
+
 set.seed(123)
 data <- simulate_cpn_data()
 head(data)
@@ -93,6 +103,7 @@ head(data)
 Visualize the response y against predictor x2, colored by group x1.
 
 ``` r
+
 # Scatter plot of y vs x1
 stripchart(
   y ~ x1, data = data,
@@ -113,6 +124,7 @@ standard formula interface. The response variable y is modeled as a
 function of predictors x1 (categorical) and x2 (continuous).
 
 ``` r
+
 fit <- cpn(y ~ x1 + x2, data = data)
 ```
 
@@ -124,23 +136,24 @@ estimates of the mu and sigma parameters (mean and SD of the normal
 component) and model fit statistics like AIC.
 
 ``` r
+
 summary(fit)
 # Call:
 # cpn(formula = y ~ x1 + x2, data = data)
 # 
 # Deviance Residuals:
 #    Min     1Q Median     3Q    Max 
-# -2.871 -2.059 -1.269  2.181  3.745 
+# -2.871 -2.059 -1.268  2.181  3.745 
 # 
 # Coefficients:
 #             Estimate Std.Error z.value      Pr.z    
-# (Intercept)  0.63754   0.15190  4.1969 2.705e-05 ***
-# x1B         -0.60713   0.22934 -2.6473  0.008114 ** 
-# x2           0.53609   0.10791  4.9679 6.767e-07 ***
+# (Intercept)  0.63744   0.15191  4.1962 2.715e-05 ***
+# x1B         -0.60722   0.22934 -2.6476  0.008106 ** 
+# x2           0.53607   0.10792  4.9675 6.782e-07 ***
 # ---
 # Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 # 
-# Estimated mu parameter: 0.9600
+# Estimated mu parameter: 0.9604
 # Estimated sigma parameter: 1.7062
 # 
 # Null deviance: 478.20 on 99 degrees of freedom
@@ -153,18 +166,19 @@ summary(fit)
 You can directly access key components of the fitted model object:
 
 ``` r
+
 fit$coefficients
 # (Intercept)         x1B          x2 
-#   0.6375359  -0.6071284   0.5360923
+#   0.6374374  -0.6072163   0.5360677
 fit$mu
-#        mu 
-# 0.9599623
+#       mu 
+# 0.960404
 fit$sigma
-#    sigma 
-# 1.706243
+#   sigma 
+# 1.70618
 fit$fitted_values[1:10]  # preview only
-#  [1] 2.0802264 1.7884887 1.7748077 2.0611074 1.6090445 2.2311441 0.4313962
-#  [8] 1.3538511 1.9407450 2.0389587
+#  [1] 2.0809657 1.7891367 1.7754515 2.0616020 1.6096353 2.2316713 0.4315307
+#  [8] 1.3542021 1.9414410 2.0396852
 ```
 
 ## Coefficients and Interpretation
@@ -174,12 +188,13 @@ only the linear predictor coefficients (excluding auxiliary parameters
 like mu and sigma).
 
 ``` r
+
 coef(fit)
 # (Intercept)         x1B          x2          mu       sigma 
-#   0.6375359  -0.6071284   0.5360923   0.9599623   1.7062428
+#   0.6374374  -0.6072163   0.5360677   0.9604040   1.7061796
 coef(fit, full = FALSE)  # Includes only linear predictors
 # (Intercept)         x1B          x2 
-#   0.6375359  -0.6071284   0.5360923
+#   0.6374374  -0.6072163   0.5360677
 ```
 
 ## Diagnostics and Residuals
@@ -188,15 +203,17 @@ Basic diagnostic plots and residuals help check model fit and detect
 issues like non-linearity or outliers.
 
 ``` r
+
 plot(fit)
 ```
 
 ![](CPN-vignette_files/figure-html/diagnostics-1.png)
 
 ``` r
+
 residuals(fit)[1:10]
-#  [1] -2.215482 -1.930328 -1.997946  2.411580  2.145066 -2.766042  2.737024
-#  [8]  2.297386 -2.398468 -2.008626
+#  [1] -2.215637 -1.930233 -1.997984  2.411523  2.144999 -2.766350  2.736951
+#  [8]  2.297333 -2.398680 -2.008670
 ```
 
 ## Likelihood and Information Criteria
@@ -209,17 +226,18 @@ Information Criterion (lower is better), and
 variance-covariance matrix of the parameters.
 
 ``` r
+
 logLik(fit)
 # 'log Lik.' -224.8705 (df=5)
 AIC(fit)
 # [1] 459.741
 vcov(fit)
-#              (Intercept)          x1B           x2           mu        sigma
-# (Intercept)  0.023075014 -0.018395473 -0.002512385 -0.010214396 -0.007321724
-# x1B         -0.018395473  0.052596614  0.000287386  0.002777711 -0.001478573
-# x2          -0.002512385  0.000287386  0.011644724 -0.002747529 -0.001565976
-# mu          -0.010214396  0.002777711 -0.002747529  0.027438819  0.008114203
-# sigma       -0.007321724 -0.001478573 -0.001565976  0.008114203  0.033661888
+#              (Intercept)           x1B            x2           mu        sigma
+# (Intercept)  0.023076413 -0.0183948698 -0.0025109549 -0.010223513 -0.007322165
+# x1B         -0.018394870  0.0525980308  0.0002861074  0.002778938 -0.001477897
+# x2          -0.002510955  0.0002861074  0.0116456673 -0.002750519 -0.001567103
+# mu          -0.010223513  0.0027789382 -0.0027505187  0.027457194  0.008130989
+# sigma       -0.007322165 -0.0014778974 -0.0015671034  0.008130989  0.033652981
 ```
 
 ## Type I Analysis of Deviance
@@ -230,6 +248,7 @@ This examines the incremental contribution of each predictor to the
 model’s fit, based on the order in which they appear in the formula.
 
 ``` r
+
 anova(fit)
 #       Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
 #  Residuals                        97      478.2                  
@@ -245,6 +264,7 @@ You can update a model (e.g., remove predictors) and compare nested
 models using the likelihood ratio test:
 
 ``` r
+
 fit2 <- update(fit, . ~ . - x2)
 
 anova(fit, fit2)  # Likelihood ratio test
@@ -267,12 +287,12 @@ objects.
 
 This method supports three prediction types:
 
-- **“link”**: Returns the linear predictor $\eta = X\beta$.
-- **“rate”**: Returns the rate component $\exp(\eta)$, representing the
-  expected number of latent events.
+- **“link”**: Returns the linear predictor $`\eta = X\beta`$.
+- **“rate”**: Returns the rate component $`\exp(\eta)`$, representing
+  the expected number of latent events.
 - **“response”**: Returns the expected response
-  ${\mathbb{E}}\lbrack Y\rbrack = \mu \cdot \exp(\eta)$, combining the
-  frequency and magnitude components of the compound distribution.
+  $`\mathbb{E}[Y] = \mu \cdot \exp(\eta)`$, combining the frequency and
+  magnitude components of the compound distribution.
 
 Additionally, confidence intervals can be requested using the
 `interval = "confidence"` argument, which computes approximate
@@ -285,18 +305,19 @@ original dataset used for model fitting. You can obtain point estimates
 or confidence intervals for the fitted values.
 
 ``` r
+
 # Point predictions on the response scale
 predict(fit, type = "response")[1:5]
-# [1] 2.080226 1.788489 1.774808 2.061107 1.609045
+# [1] 2.080966 1.789137 1.775451 2.061602 1.609635
 
 # Confidence intervals for response predictions
 predict(fit, type = "response", interval = "confidence")[1:5, ]
 #        fit       lwr      upr
-# 1 2.080226 1.1475902 3.012863
-# 2 1.788489 0.9814659 2.595511
-# 3 1.774808 0.9733248 2.576291
-# 4 2.061107 0.8876666 3.234548
-# 5 1.609045 0.8722838 2.345805
+# 1 2.080966 1.1480450 3.013886
+# 2 1.789137 0.9818683 2.596405
+# 3 1.775451 0.9737245 2.577178
+# 4 2.061602 0.8878883 3.235316
+# 5 1.609635 0.8726490 2.346622
 ```
 
 ### Predicting on New Data
@@ -306,6 +327,7 @@ argument. The function will internally align factor levels and construct
 the appropriate model matrix.
 
 ``` r
+
 # Define new observations
 new_df <- data.frame(
   x1 = c("A", "A", "B", "B"),
@@ -315,26 +337,26 @@ new_df <- data.frame(
 # Predictions on the link scale (linear predictor η)
 predict(fit, newdata = new_df, type = "link", interval = "confidence")
 #          fit         lwr       upr
-# 1  0.3694897  0.03861794 0.7003615
-# 2  0.5303174  0.22324817 0.8373866
-# 3 -0.1304202 -0.52855693 0.2677165
-# 4 -0.1304202 -0.52855693 0.2677165
+# 1  0.3694036  0.03853064 0.7002765
+# 2  0.5302239  0.22314926 0.8372985
+# 3 -0.1305992 -0.52875528 0.2675569
+# 4 -0.1305992 -0.52875528 0.2675569
 
 # Predictions on the rate scale (exp(η))
 predict(fit, newdata = new_df, type = "rate", interval = "confidence")
-#         fit      lwr      upr
-# 1 1.4469960 1.039373 2.014481
-# 2 1.6994716 1.250131 2.310321
-# 3 0.8777265 0.589455 1.306976
-# 4 0.8777265 0.589455 1.306976
+#         fit       lwr      upr
+# 1 1.4468714 1.0392826 2.014310
+# 2 1.6993127 1.2500071 2.310118
+# 3 0.8775694 0.5893381 1.306768
+# 4 0.8775694 0.5893381 1.306768
 
 # Predictions on the response scale (μ × exp(η))
 predict(fit, newdata = new_df, type = "response", interval = "confidence")
 #         fit       lwr      upr
-# 1 1.3890617 0.7318477 2.046276
-# 2 1.6314287 0.8861812 2.376676
-# 3 0.8425844 0.4024248 1.282744
-# 4 0.8425844 0.4024248 1.282744
+# 1 1.3895811 0.7321623 2.047000
+# 2 1.6320268 0.8865513 2.377502
+# 3 0.8428212 0.4025486 1.283094
+# 4 0.8428212 0.4025486 1.283094
 ```
 
 ### Confidence Intervals
@@ -342,12 +364,14 @@ predict(fit, newdata = new_df, type = "response", interval = "confidence")
 When `interval = "confidence"` is used:
 
 - On the **link** and **rate** scales, confidence intervals are based
-  solely on the uncertainty in the regression coefficients ($\beta$).
+  solely on the uncertainty in the regression coefficients ($`\beta`$).
 - On the **response** scale, the intervals additionally incorporate
-  uncertainty in the mean magnitude parameter ($\mu$) using the **delta
-  method**:
+  uncertainty in the mean magnitude parameter ($`\mu`$) using the
+  **delta method**:
 
-$$\text{SE}\left\lbrack \mu \cdot \exp(\eta) \right\rbrack \approx \sqrt{\left( \mu \cdot \exp(\eta) \right)^{2} \cdot \text{Var}\lbrack\eta\rbrack + \left( \exp(\eta) \right)^{2} \cdot \text{Var}\lbrack\mu\rbrack}$$
+``` math
+\text{SE}[\mu \cdot \exp(\eta)] \approx \sqrt{(\mu \cdot \exp(\eta))^2 \cdot \text{Var}[\eta] + (\exp(\eta))^2 \cdot \text{Var}[\mu]}
+```
 
 This provides a more accurate reflection of total uncertainty when
 predicting expected values of the compound outcome.
@@ -369,8 +393,7 @@ Nascimento. 2019. “Compound Truncated Poisson Normal Distribution:
 Mathematical Properties and Moment Estimation.” *Inverse Problems &Amp;
 Imaging* 13 (4): 787–803. <https://doi.org/10.3934/ipi.2019036>.
 
-Hu, Haoran, Xinjun Wang, Site Feng, Zhongli Xu, Jing Liu, Elisa
-Heidrich-O’Hare, Yanshuo Chen, et al. 2024. “A Unified Model-Based
+Hu, Haoran, Xinjun Wang, Site Feng, et al. 2024. “A Unified Model-Based
 Framework for Doublet or Multiplet Detection in Single-Cell Multiomics
 Data.” *Nature Communications* 15 (1): 5562.
 

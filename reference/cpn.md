@@ -141,17 +141,17 @@ summary(fit)
 #> 
 #> Deviance Residuals:
 #>    Min     1Q Median     3Q    Max 
-#> -2.871 -2.059 -1.269  2.181  3.745 
+#> -2.871 -2.059 -1.268  2.181  3.745 
 #> 
 #> Coefficients:
 #>             Estimate Std.Error z.value      Pr.z    
-#> (Intercept)  0.63754   0.15190  4.1969 2.705e-05 ***
-#> x1B         -0.60713   0.22934 -2.6473  0.008114 ** 
-#> x2           0.53609   0.10791  4.9679 6.767e-07 ***
+#> (Intercept)  0.63744   0.15191  4.1962 2.715e-05 ***
+#> x1B         -0.60722   0.22934 -2.6476  0.008106 ** 
+#> x2           0.53607   0.10792  4.9675 6.782e-07 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
-#> Estimated mu parameter: 0.9600
+#> Estimated mu parameter: 0.9604
 #> Estimated sigma parameter: 1.7062
 #> 
 #> Null deviance: 478.20 on 99 degrees of freedom
