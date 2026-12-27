@@ -1,7 +1,8 @@
 #' Compound Poisson-Normal Regression
 #'
 #' Fits a Compound Poisson-Normal (CPN) regression model to the response
-#' variable using maximum likelihood estimation via the Nelder-Mead method
+#' variable using maximum likelihood estimation via the Nelder-Mead method,
+#' with several starting values and restarts
 #' \insertCite{Nelder1965}{CPN}.
 #'
 #' @param formula A formula specifying the model, e.g., `y ~ x1 + x2`.
@@ -9,9 +10,9 @@
 #'   variables in the model. If not found in `data`, the variables are
 #'   taken from the environment from which `cpn` is called.
 #' @param mu_init Optional initial value for the Normal mean parameter.
-#'   If `NULL`, it is set to the sample mean of `y`.
+#'   If `NULL`, moment-based starting values are used.
 #' @param sigma_init Optional initial value for the Normal standard deviation.
-#'   If `NULL`, it is set to the sample standard deviation of `y`.
+#'   If `NULL`, moment-based starting values are used.
 #' @param k_max Upper limit of summation used in approximating the Poisson
 #'   convolution. Should be between 10 and 100. Default is 10.
 #'
@@ -25,6 +26,7 @@
 #' method. Standard errors are computed via the observed information matrix
 #' using numerical Hessian. If the Hessian is singular or not positive
 #' definite, a warning is issued and standard errors are returned as `NA`.
+#' Rank-deficient design matrices are rejected.
 #'
 #' @return An object of class `"cpn"` containing the following components:
 #' \item{coefficients}{Estimated regression coefficients.}
@@ -38,6 +40,8 @@
 #' \item{deviance_residuals}{Vector of deviance residuals.}
 #' \item{fitted_values}{Fitted values (Poisson mean times Normal mean).}
 #' \item{neg_log_likelihood}{Negative log-likelihood at the optimum.}
+#' \item{convergence}{0 if the fit was stable after restarts, otherwise 1.}
+#' \item{message}{Description of the convergence status.}
 #' \item{null_deviance}{Null model deviance.}
 #' \item{residual_deviance}{Residual deviance of the fitted model.}
 #' \item{df_null}{Degrees of freedom for the null model.}
@@ -67,13 +71,13 @@ cpn <- function(formula,
                 k_max = 10) {
 
   null_or_numeric_1l <- function(x) {
-    is.null(x) | (is.numeric(x) & length(x) == 1L)
+    is.null(x) || (is.numeric(x) && length(x) == 1L && is.finite(x))
   }
   stopifnot(
     inherits(formula, "formula"),
     null_or_numeric_1l(mu_init),
     null_or_numeric_1l(sigma_init),
-    is.null(sigma_init) | sigma_init >= 0,
+    is.null(sigma_init) || sigma_init >= 0,
     null_or_numeric_1l(k_max)
   )
   if (k_max < 10 || k_max > 100) stop("k_max should be between 10 and 100")
@@ -83,26 +87,17 @@ cpn <- function(formula,
   formula <- stats::as.formula(formula, env = parent.frame())
   mf <- stats::model.frame(formula = formula, data = data)
   y <- stats::model.response(mf)
+  if (!is.numeric(y) || !is.null(dim(y)) || any(!is.finite(y))) {
+    stop("The response must be a numeric vector of finite values")
+  }
   X <- stats::model.matrix(attr(mf, "terms"), data = mf) # nolint
+  if (qr(X)$rank < ncol(X)) {
+    stop("The design matrix is rank deficient: remove redundant predictors")
+  }
 
-  # Initial values
-  if (is.null(mu_init)) mu_init <- mean(y)
-  if (is.null(sigma_init)) sigma_init <- stats::sd(y)
-  init_beta <- rep(0, ncol(X))
-  init_vals <- c(init_beta, mu_init, sigma_init)
-
-  # Optimize negative log-likelihood
-  fit <- stats::optim(
-    par = init_vals,
-    fn = cpn_neg_log_likelihood,
-    X = X,
-    y = y,
-    k_max = k_max,
-    method = "Nelder-Mead",
-    control = list(maxit = 1000)
-  )
-
+  fit <- fit_cpn_ml(X, y, k_max, mu_init, sigma_init)
   beta_hat <- fit$par
+  fit$value <- cpn_neg_log_likelihood(beta_hat, X, y, k_max = k_max)
   loglik <- -fit$value
 
   # Compute Hessian and standard errors
@@ -121,18 +116,13 @@ cpn <- function(formula,
     matrix(NA, length(beta_hat), length(beta_hat))
   })
 
-  if (any(is.na(H)) || det(H) == 0 || any(!is.finite(H))) {
-    warning("Hessian is singular or contains non-finite values; SEs are not
-            available.")
-    se_hat <- rep(NA, length(beta_hat))
+  se_hat <- rep(NA_real_, length(beta_hat))
+  if (any(!is.finite(H))) {
+    warning("Hessian contains non-finite values; SEs are not available.")
+  } else if (any(eigen(H, symmetric = TRUE, only.values = TRUE)$values <= 0)) {
+    warning("Hessian is not positive definite; SEs are not available.")
   } else {
-    eigs <- eigen(H, symmetric = TRUE)$values
-    if (any(eigs <= 0)) {
-      warning("Hessian is not positive definite; SEs may be unreliable.")
-      se_hat <- sqrt(diag(solve(H)))
-    } else {
-      se_hat <- sqrt(diag(solve(H)))
-    }
+    se_hat <- sqrt(diag(solve(H)))
   }
 
   param_names <- c(colnames(X), "mu", "sigma")
@@ -177,14 +167,9 @@ cpn <- function(formula,
   # Null model (intercept only)
   X_null <- matrix(1, nrow = nrow(X), ncol = 1) # nolint
   colnames(X_null) <- "(Intercept)" # nolint
-  null_fit <- stats::optim(
-    par = c(0, mu_init, sigma_init),
-    fn = cpn_neg_log_likelihood,
-    X = X_null,
-    y = y,
-    method = "Nelder-Mead",
-    k_max = k_max,
-    control = list(maxit = 1000)
+  null_par <- fit_cpn_ml(X_null, y, k_max)$par
+  null_fit <- list(
+    value = cpn_neg_log_likelihood(null_par, X_null, y, k_max = k_max)
   )
   null_loglik <- -null_fit$value
 
@@ -209,6 +194,8 @@ cpn <- function(formula,
       deviance_residuals = dev_res,
       fitted_values = lambda_hat * mu_hat,
       neg_log_likelihood = fit$value,
+      convergence = fit$convergence,
+      message = fit$message,
       null_deviance = null_deviance,
       residual_deviance = residual_deviance,
       df_null = df_null,

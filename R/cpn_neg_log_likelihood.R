@@ -51,23 +51,16 @@ cpn_neg_log_likelihood <- function(beta_mu_sigma,
   eta <- X %*% beta
   lambda_vec <- as.vector(exp(eta))  # Observation-specific lambda
 
-  # Compute likelihood for each observation
-  compute_likelihood <- function(x_i, lambda_i) {
-    if (x_i == 0) {
-      stats::dpois(0, lambda_i)
-    } else {
-      k_vals <- seq_len(k_max)
-      poisson_probs <- stats::dpois(k_vals, lambda_i)
-      normal_probs <- stats::dnorm(
-        x_i,
-        mean = k_vals * mu,
-        sd = sqrt(k_vals * sigma^2)
-      )
-      sum(poisson_probs * normal_probs)
-    }
+  # Compute likelihood for all observations at once: P(N = 0) for zeros,
+  # otherwise a matrix (observations x k) of Poisson-Normal terms
+  likelihoods <- stats::dpois(0, lambda_vec)
+  nz <- which(y != 0)
+  if (length(nz) > 0) {
+    k <- rep(seq_len(k_max), each = length(nz))
+    terms <- stats::dpois(k, lambda_vec[nz]) *
+      stats::dnorm(y[nz], mean = k * mu, sd = sqrt(k) * sigma)
+    likelihoods[nz] <- rowSums(matrix(terms, nrow = length(nz)))
   }
-
-  likelihoods <- mapply(compute_likelihood, x_i = y, lambda_i = lambda_vec)
 
   # If any likelihood is 0 (log(0) = -Inf), return Inf for the negative
   # log-likelihood
