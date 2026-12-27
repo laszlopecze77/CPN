@@ -46,19 +46,23 @@ vcov.cpn <- function(object, ...) {
   full_params <- c(object$coefficients, object$mu, object$sigma)
 
   # Compute Hessian
+  offset <- stats::model.offset(object$model)
+  if (is.null(offset)) offset <- 0
   H <- numDeriv::hessian(                  # nolint
     cpn_neg_log_likelihood,
     x = full_params,
-    X = stats::model.matrix(object$formula, object$data),   # nolint
-    y = stats::model.response(stats::model.frame(object$formula, object$data)),
-    k_max = object$k_max
+    X = stats::model.matrix(object$terms, object$model),   # nolint
+    y = stats::model.response(object$model),
+    k_max = object$k_max,
+    offset = offset
   )
 
   # Check Hessian validity
-  if (any(is.na(H)) || det(H) == 0 || any(!is.finite(H))) {
-    warning("Hessian is singular or contains non-finite values; vcov
-            not available.")
-    return(matrix(NA, nrow = length(full_params), ncol = length(full_params),
+  if (any(!is.finite(H)) ||
+        any(eigen(H, symmetric = TRUE, only.values = TRUE)$values <= 0)) {
+    warning("Hessian is not positive definite; vcov not available.")
+    return(matrix(NA_real_, nrow = length(full_params),
+                  ncol = length(full_params),
                   dimnames = list(names(full_params), names(full_params))))
   }
 

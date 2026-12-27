@@ -36,8 +36,6 @@ simulate_cpn_data <- function(n = 100,
                               beta = c(0.5, -0.3, 0.7),
                               mu = 1,
                               sigma = 2) {
-  set.seed(123)  # For reproducibility
-
   # Simulate predictors
   x1 <- factor(sample(c("A", "B"), size = n, replace = TRUE))  # Categorical
   x2 <- rnorm(n)  # Continuous

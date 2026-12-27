@@ -1,6 +1,7 @@
 # Internal: multi-start maximum likelihood for the CPN model.
 # Returns parameters on the natural scale: c(beta, mu, sigma).
-fit_cpn_ml <- function(X, y, k_max, mu_init = NULL, sigma_init = NULL) { # nolint
+fit_cpn_ml <- function(X, y, k_max, mu_init = NULL, sigma_init = NULL, # nolint
+                       offset = rep(0, nrow(X))) {
   p <- ncol(X)
 
   # Work with y / s so that the optimizer does not depend on the units of y
@@ -11,7 +12,8 @@ fit_cpn_ml <- function(X, y, k_max, mu_init = NULL, sigma_init = NULL) { # nolin
   objective <- function(theta) {
     par <- c(theta[seq_len(p + 1)], exp(theta[p + 2])) # keeps sigma positive
     if (!all(is.finite(par))) return(Inf)
-    value <- cpn_neg_log_likelihood(par, X, z, k_max = k_max)
+    value <- cpn_neg_log_likelihood(par, X, z, k_max = k_max,
+                                    offset = offset)
     if (is.finite(value)) value else Inf
   }
 
@@ -28,7 +30,7 @@ fit_cpn_ml <- function(X, y, k_max, mu_init = NULL, sigma_init = NULL) { # nolin
     } else {
       max(sigma_init / s, 1e-3)
     }
-    beta <- qr.coef(qr(X), rep(log(lambda), nrow(X)))
+    beta <- qr.coef(qr(X), rep(log(lambda / mean(exp(offset))), nrow(X)))
     c(beta, mu, log(sigma))
   }
 

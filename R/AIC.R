@@ -15,5 +15,11 @@
 #' @export
 
 AIC.cpn <- function(object, ..., k = 2) {
-  k * length(object$se) + 2 * object$neg_log_likelihood
+  models <- list(object, ...)
+  n_par <- vapply(models, function(m) length(m$se), integer(1))
+  nll <- vapply(models, function(m) m$neg_log_likelihood, numeric(1))
+  aic <- k * n_par + 2 * nll
+  if (length(models) == 1L) return(aic)
+  labels <- vapply(as.list(substitute(list(object, ...)))[-1], deparse1, "")
+  data.frame(df = n_par, AIC = aic, row.names = make.unique(labels))
 }

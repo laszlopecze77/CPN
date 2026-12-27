@@ -64,7 +64,7 @@
 #' @importFrom stats optim setNames sd dnorm dpois terms
 #' @export
 #'
-cpn <- function(formula,
+cpn <- function(formula, # nolint: cyclocomp_linter.
                 data = NULL,
                 mu_init = NULL,
                 sigma_init = NULL,
@@ -95,9 +95,13 @@ cpn <- function(formula,
     stop("The design matrix is rank deficient: remove redundant predictors")
   }
 
-  fit <- fit_cpn_ml(X, y, k_max, mu_init, sigma_init)
+  offset <- stats::model.offset(mf)
+  if (is.null(offset)) offset <- rep(0, length(y))
+
+  fit <- fit_cpn_ml(X, y, k_max, mu_init, sigma_init, offset)
   beta_hat <- fit$par
-  fit$value <- cpn_neg_log_likelihood(beta_hat, X, y, k_max = k_max)
+  fit$value <- cpn_neg_log_likelihood(beta_hat, X, y, k_max = k_max,
+                                      offset = offset)
   loglik <- -fit$value
 
   # Compute Hessian and standard errors
@@ -106,7 +110,7 @@ cpn <- function(formula,
     numDeriv::hessian(
       func = function(par) {
         cpn_neg_log_likelihood(
-          par, X, y, k_max = k_max
+          par, X, y, k_max = k_max, offset = offset
         )
       },
       x = beta_hat
@@ -130,8 +134,11 @@ cpn <- function(formula,
   names(se_hat) <- param_names
 
   # Compute fitted values (linear predictor)
-  eta <- as.vector(X %*% beta_hat[seq_len(ncol(X))])
+  eta <- as.vector(X %*% beta_hat[seq_len(ncol(X))]) + offset
   lambda_hat <- exp(eta) # Poisson mean
+  if (any(stats::ppois(k_max, lambda_hat, lower.tail = FALSE) > 0.01)) {
+    warning("k_max is too small for the fitted Poisson means; increase k_max")
+  }
   mu_hat <- beta_hat["mu"]
   sigma_hat <- beta_hat["sigma"]
 
@@ -167,9 +174,10 @@ cpn <- function(formula,
   # Null model (intercept only)
   X_null <- matrix(1, nrow = nrow(X), ncol = 1) # nolint
   colnames(X_null) <- "(Intercept)" # nolint
-  null_par <- fit_cpn_ml(X_null, y, k_max)$par
+  null_par <- fit_cpn_ml(X_null, y, k_max, offset = offset)$par
   null_fit <- list(
-    value = cpn_neg_log_likelihood(null_par, X_null, y, k_max = k_max)
+    value = cpn_neg_log_likelihood(null_par, X_null, y, k_max = k_max,
+                                   offset = offset)
   )
   null_loglik <- -null_fit$value
 

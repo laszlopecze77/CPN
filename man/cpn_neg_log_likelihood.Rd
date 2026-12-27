@@ -4,7 +4,7 @@
 \alias{cpn_neg_log_likelihood}
 \title{Negative Log-Likelihood for Compound Poisson-Normal Regression}
 \usage{
-cpn_neg_log_likelihood(beta_mu_sigma, X, y, k_max = 10)
+cpn_neg_log_likelihood(beta_mu_sigma, X, y, k_max = 10, offset = 0)
 }
 \arguments{
 \item{beta_mu_sigma}{Numeric vector. Contains the regression coefficients
@@ -18,6 +18,9 @@ and standard deviation (\code{sigma}) of the Normal components.}
 
 \item{k_max}{Integer. Maximum number of Poisson events to consider for
 truncation in likelihood approximation (default is 10).}
+
+\item{offset}{Numeric. Offset added to the log of the Poisson mean
+(default is 0).}
 }
 \value{
 A numeric value giving the negative log-likelihood. Returns

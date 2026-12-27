@@ -15,6 +15,7 @@
 logLik.cpn <- function(object, ...) {
   val <- -object$neg_log_likelihood
   attr(val, "df") <- length(object$se)
+  attr(val, "nobs") <- nrow(object$model)
   class(val) <- "logLik"
   val
 }

@@ -45,7 +45,7 @@
 #' predict(fit, type = "response", interval = "confidence")
 #'
 #' @export
-predict.cpn <- function(object,
+predict.cpn <- function(object, # nolint: cyclocomp_linter.
                         newdata = NULL,
                         type = c("link", "rate", "response"),
                         interval = c("none", "confidence"),
@@ -71,10 +71,12 @@ predict.cpn <- function(object,
                       contrasts.arg = attr(object$model, "contrasts"))
   }
 
+  offset <- stats::model.offset(if (is.null(newdata)) object$model else mf)
+  if (is.null(offset)) offset <- 0
+
   beta_hat <- object$coefficients
-  eta <- as.vector(X %*% beta_hat)
+  eta <- as.vector(X %*% beta_hat) + offset
   mu_hat <- object$mu
-  se_mu <- object$se["mu"]
   z <- qnorm(1 - (1 - level) / 2)
 
   if (interval == "none") {
@@ -104,7 +106,9 @@ predict.cpn <- function(object,
   # Response scale with delta method
   exp_eta <- exp(eta)
   fit <- mu_hat * exp_eta
-  se_fit <- sqrt((mu_hat * exp_eta)^2 * se_eta^2 + (exp_eta)^2 * se_mu^2)
+  grad <- cbind(X * fit, exp_eta) # derivatives for beta and mu
+  keep <- c(beta_names, "mu")
+  se_fit <- sqrt(rowSums((grad %*% V_full[keep, keep]) * grad))
   lwr <- fit - z * se_fit
   upr <- fit + z * se_fit
 
