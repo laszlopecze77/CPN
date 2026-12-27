@@ -4,11 +4,11 @@
 \alias{emm_basis.cpn}
 \title{Basis for Estimated Marginal Means for Compound Poisson-Normal Models}
 \usage{
-emm_basis.cpn(object, trms, xlev, grid, ...)
+\method{emm_basis}{cpn}(object, trms, xlev, grid, ...)
 }
 \arguments{
 \item{object}{A fitted model object of class \code{"cpn"} returned by a call to
-e.g., \code{cpn5()}.}
+e.g., \code{cpn()}.}
 
 \item{trms}{Terms object extracted from the model formula, typically
 provided by \pkg{emmeans}.}

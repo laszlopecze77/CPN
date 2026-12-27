@@ -10,7 +10,12 @@
 \item{object}{An object of class \code{cpn}, typically the result of a call
 to \code{\link[=cpn]{cpn()}}.}
 
-\item{...}{Optional additional objects of class \code{cpn} for model comparison.}
+\item{...}{Optional additional objects of class \code{cpn} for model comparison.
+
+The \code{Deviance} column is the likelihood ratio statistic
+(twice the change in log-likelihood). Because \code{mu} and \code{sigma}
+are re-estimated in every model, it differs from the change in
+\code{Resid. Dev}.}
 }
 \value{
 An object of class \code{"anova"} inheriting from \code{"data.frame"},

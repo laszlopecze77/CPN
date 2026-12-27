@@ -5,7 +5,7 @@
 #' used by the \pkg{emmeans} package to interface with models of class `"cpn"`.
 #'
 #' @param object A fitted model object of class `"cpn"` returned by a call to
-#'   e.g., `cpn5()`.
+#'   e.g., `cpn()`.
 #' @param trms Terms object extracted from the model formula, typically
 #'   provided by \pkg{emmeans}.
 #' @param xlev A list of levels for factors in the reference grid.
@@ -28,6 +28,7 @@
 #' }
 #'
 #' @importFrom stats model.matrix vcov .getXlevels delete.response qnorm rnorm
+#' @importFrom emmeans emm_basis recover_data
 #' @export
 emm_basis.cpn <- function(object, trms, xlev, grid, ...) { # nolint
 
