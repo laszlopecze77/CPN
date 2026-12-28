@@ -69,7 +69,7 @@
 #' @importFrom stats optim setNames sd dnorm dpois terms
 #' @export
 #'
-cpn <- function(formula, # nolint: cyclocomp_linter.
+cpn <- function(formula,
                 data = NULL,
                 mu_init = NULL,
                 sigma_init = NULL,
