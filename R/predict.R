@@ -45,7 +45,7 @@
 #' predict(fit, type = "response", interval = "confidence")
 #'
 #' @export
-predict.cpn <- function(object, # nolint: cyclocomp_linter.
+predict.cpn <- function(object,
                         newdata = NULL,
                         type = c("link", "rate", "response"),
                         interval = c("none", "confidence"),
