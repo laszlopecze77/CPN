@@ -146,8 +146,13 @@ cpn <- function(formula, # nolint: cyclocomp_linter.
                                    offset = offset)
   if (any(stats::ppois(k_max, lambda_hat, lower.tail = FALSE) > 0.01) ||
         isTRUE(abs(fit$value - longer) > 0.1)) {
+    advice <- if (k_max < 100) {
+      "refit with k_max = 100 and compare"
+    } else {
+      "consider a normal regression model"
+    }
     warning("k_max = ", k_max, " may be too small and estimates may be ",
-            "biased; refit with k_max = 100 and compare")
+            "biased; ", advice)
   }
   mu_hat <- beta_hat["mu"]
   sigma_hat <- beta_hat["sigma"]
