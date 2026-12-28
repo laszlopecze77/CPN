@@ -66,7 +66,9 @@ cpn_neg_log_likelihood <- function(beta_mu_sigma,
         stats::dnorm(y[nz], mean = k * mu, sd = sqrt(k) * sigma, log = TRUE),
       nrow = length(nz)
     )
-    top <- do.call(pmax, as.data.frame(log_terms))
+ #   top <- do.call(pmax, as.data.frame(log_terms))
+    top <- log_terms[cbind(seq_along(nz),
+                           max.col(log_terms, ties.method = "first"))]
     if (any(!is.finite(top))) return(Inf)
     loglik <- loglik + sum(top + log(rowSums(exp(log_terms - top))))
   }
