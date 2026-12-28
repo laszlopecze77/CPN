@@ -106,3 +106,15 @@ test_that("cpn estimates are close to true parameters", {
                tolerance = 0.1)
 
 })
+
+test_that("cpn recovers parameters at higher Poisson means with k_max = 100", {
+  true_beta <- c(0.5, -0.3, 0.7)
+  set.seed(123)
+  dat <- simulate_cpn_data(n = 1000, beta = true_beta, mu = 1, sigma = 2)
+
+  expect_no_warning(fit <- cpn(y ~ x1 + x2, data = dat, k_max = 100))
+
+  expect_equal(unname(coef(fit, full = FALSE)), true_beta, tolerance = 0.1)
+  expect_equal(unname(fit$mu), 1, tolerance = 0.1)
+  expect_equal(unname(fit$sigma), 2, tolerance = 0.1)
+})
