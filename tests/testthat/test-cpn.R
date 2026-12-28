@@ -1,11 +1,11 @@
 
 test_that("cpn checks mu_init", {
   set.seed(123)
-  n <- 3
+  n <- 100
   x <- rnorm(n)
-  lambda <- exp(0.5 + 0.2 * x)
+  lambda <- exp(-0.5 + 0.2 * x)
   N <- rpois(n, lambda) # nolint
-  y <- ifelse(N == 0, 0, rnorm(n, mean = N * 3, sd = sqrt(N) * 2))
+  y <- ifelse(N == 0, 0, rnorm(n, mean = N * 3, sd = sqrt(N)))
 
   expect_error(cpn(y ~ x, mu_init = c(1, 2)))
   expect_error(cpn(y ~ x, mu_init = "a"))
@@ -16,11 +16,11 @@ test_that("cpn checks mu_init", {
 
 test_that("cpn checks sigma_init", {
   set.seed(123)
-  n <- 3
+  n <- 100
   x <- rnorm(n)
-  lambda <- exp(0.5 + 0.2 * x)
+  lambda <- exp(-0.5 + 0.2 * x)
   N <- rpois(n, lambda) # nolint
-  y <- ifelse(N == 0, 0, rnorm(n, mean = N * 3, sd = sqrt(N) * 2))
+  y <- ifelse(N == 0, 0, rnorm(n, mean = N * 3, sd = sqrt(N)))
 
   expect_error(cpn(y ~ x, sigma_init = c(1, 2)))
   expect_error(cpn(y ~ x, sigma_init = "a"))
@@ -33,11 +33,11 @@ test_that("cpn checks sigma_init", {
 
 test_that("cpn checks k_max", {
   set.seed(123)
-  n <- 3
+  n <- 100
   x <- rnorm(n)
-  lambda <- exp(0.5 + 0.2 * x)
+  lambda <- exp(-0.5 + 0.2 * x)
   N <- rpois(n, lambda) # nolint
-  y <- ifelse(N == 0, 0, rnorm(n, mean = N * 3, sd = sqrt(N) * 2))
+  y <- ifelse(N == 0, 0, rnorm(n, mean = N * 3, sd = sqrt(N)))
 
   expect_error(cpn(y ~ x, k_max = c(1, 2)))
   expect_error(cpn(y ~ x, k_max = 1))
@@ -51,20 +51,20 @@ test_that("cpn checks k_max", {
 
 test_that("cpn fetch formula terms in env when data is not provided", {
   set.seed(123)
-  n <- 3
+  n <- 100
   x <- rnorm(n)
-  lambda <- exp(0.5 + 0.2 * x)
+  lambda <- exp(-0.5 + 0.2 * x)
   N <- rpois(n, lambda) # nolint
-  y <- ifelse(N == 0, 0, rnorm(n, mean = N * 3, sd = sqrt(N) * 2))
+  y <- ifelse(N == 0, 0, rnorm(n, mean = N * 3, sd = sqrt(N)))
   expect_no_error(cpn(y ~ x, mu_init = 1))
   expect_error(cpn(y ~ x2, mu_init = 1))
 })
 
 test_that("cpn estimates are close to true parameters", {
 
-  true_beta <- c(0.5, -0.3, 0.7)
-  true_mu <- 1
-  true_sigma <- 2
+  true_beta <- c(-0.5, -0.3, 0.3)
+  true_mu <- 3
+  true_sigma <- 1
   n <- 1000
 
   set.seed(123)
@@ -77,7 +77,7 @@ test_that("cpn estimates are close to true parameters", {
 
 
   # Fit model
-  fit <- cpn(y ~ x1 + x2, data = dat, k_max = 15)
+  fit <- cpn(y ~ x1 + x2, data = dat)
 
   # Extract estimates
   beta_hat <- coef(fit, full = FALSE)

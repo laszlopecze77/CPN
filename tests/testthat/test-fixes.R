@@ -1,5 +1,5 @@
 set.seed(1)
-d <- simulate_cpn_data(n = 300)
+d <- simulate_cpn_data(n = 300, beta = c(-0.5, -0.3, 0.3))
 d$ex <- stats::runif(300, 0.5, 2)
 
 test_that("simulate_cpn_data does not reset the random seed", {

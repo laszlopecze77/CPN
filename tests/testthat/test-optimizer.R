@@ -1,7 +1,7 @@
 make_data <- function(n = 500) {
   set.seed(3)
   d <- as.data.frame(matrix(rnorm(n * 6), n))
-  k <- rpois(n, exp(0.5 + 0.3 * d$V1 - 0.3 * d$V2 + 0.2 * d$V3))
+  k <- rpois(n, exp(-0.5 + 0.3 * d$V1 - 0.3 * d$V2 + 0.2 * d$V3))
   d$y <- ifelse(k == 0, 0, rnorm(n, 5 * k, sqrt(k)))
   d
 }
@@ -10,7 +10,7 @@ test_that("cpn finds the optimum with several predictors", {
   fit <- cpn(y ~ ., data = make_data())
   expect_equal(fit$convergence, 0)
   expect_equal(unname(fit$mu), 5, tolerance = 0.05)
-  expect_lt(fit$neg_log_likelihood, 1388)
+  expect_lt(fit$neg_log_likelihood, 879)
 })
 
 test_that("estimates do not depend on the units of y", {

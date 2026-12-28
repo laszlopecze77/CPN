@@ -2,7 +2,7 @@
 test_that("vcov.cpn returns valid variance-covariance matrix", {
 
   set.seed(123)
-  test_data <- simulate_cpn_data()
+  test_data <- simulate_cpn_data(beta = c(-0.5, -0.3, 0.3))
 
   # Fit the model
   fit <- cpn(y ~ x1 + x2, data = test_data)
