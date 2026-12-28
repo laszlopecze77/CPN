@@ -57,7 +57,7 @@ Supports intercept-only or single binary factor models.
 The model assumes the response follows a Compound Poisson-Normal
 distribution where the count variable \(X\) is Poisson-distributed with a
 log-linear model for its rate parameter, and the observations \(y\) are
-normal with mean \(\eqn{\mu} X\) and variance \(\eqn{\sigma}^2 / X\) (with a
+normal with mean \(\eqn{\mu} X\) and variance \(\eqn{\sigma}^2 X\) (with a
 large variance if \(X=0\)).
 
 The parameter \code{k_max} truncates the Poisson rate at a maximum value to

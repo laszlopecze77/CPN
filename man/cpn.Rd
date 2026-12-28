@@ -20,7 +20,10 @@ If \code{NULL}, moment-based starting values are used.}
 If \code{NULL}, moment-based starting values are used.}
 
 \item{k_max}{Upper limit of summation used in approximating the Poisson
-convolution. Should be between 10 and 100. Default is 10.}
+convolution. Should be between 10 and 100. Default is 10. If it is too
+small, estimates may be biased, even for Poisson means around 10. A
+warning is given when this is detected; refit with \code{k_max = 100} and
+compare the results.}
 }
 \value{
 An object of class \code{"cpn"} containing the following components:

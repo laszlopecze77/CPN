@@ -19,8 +19,8 @@
 #'
 #' @details The function computes the likelihood for each observation as a
 #'   weighted sum over a finite number of Poisson-Normal mixtures,
-#'   truncating at `k_max`. If any resulting likelihood is zero, the function
-#'   returns `Inf` to penalize the parameter set.
+#'   truncating at `k_max`. The sum is evaluated on the log scale. If the
+#'   log-likelihood is not finite, the function returns `Inf`.
 #'
 #' @examples
 #' X <- matrix(c(1, 2, 3, 4), ncol = 2)
@@ -54,20 +54,24 @@ cpn_neg_log_likelihood <- function(beta_mu_sigma,
   eta <- X %*% beta + offset
   lambda_vec <- as.vector(exp(eta))  # Observation-specific lambda
 
-  # Compute likelihood for all observations at once: P(N = 0) for zeros,
-  # otherwise a matrix (observations x k) of Poisson-Normal terms
-  likelihoods <- stats::dpois(0, lambda_vec)
-  nz <- which(y != 0)
+  # Log-likelihood: log P(N = 0) = -lambda for zeros, otherwise a
+  # log-sum-exp over a matrix (observations x k) of Poisson-Normal terms
+  zero <- y == 0
+  loglik <- -sum(lambda_vec[zero])
+  nz <- which(!zero)
   if (length(nz) > 0) {
     k <- rep(seq_len(k_max), each = length(nz))
-    terms <- stats::dpois(k, lambda_vec[nz]) *
-      stats::dnorm(y[nz], mean = k * mu, sd = sqrt(k) * sigma)
-    likelihoods[nz] <- rowSums(matrix(terms, nrow = length(nz)))
+    log_terms <- matrix(
+      stats::dpois(k, lambda_vec[nz], log = TRUE) +
+        stats::dnorm(y[nz], mean = k * mu, sd = sqrt(k) * sigma, log = TRUE),
+      nrow = length(nz)
+    )
+    top <- do.call(pmax, as.data.frame(log_terms))
+    if (any(!is.finite(top))) return(Inf)
+    loglik <- loglik + sum(top + log(rowSums(exp(log_terms - top))))
   }
 
-  # If any likelihood is 0 (log(0) = -Inf), return Inf for the negative
-  # log-likelihood
-  if (any(likelihoods <= 0)) return(Inf)
+  if (!is.finite(loglik)) return(Inf)
 
-  -sum(log(likelihoods))
+  -loglik
 }
