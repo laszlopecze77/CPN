@@ -33,8 +33,8 @@ the response is assumed to follow a Compound Poisson-Normal distribution.
 \details{
 The function computes the likelihood for each observation as a
 weighted sum over a finite number of Poisson-Normal mixtures,
-truncating at \code{k_max}. If any resulting likelihood is zero, the function
-returns \code{Inf} to penalize the parameter set.
+truncating at \code{k_max}. The sum is evaluated on the log scale. If the
+log-likelihood is not finite, the function returns \code{Inf}.
 }
 \examples{
 X <- matrix(c(1, 2, 3, 4), ncol = 2)

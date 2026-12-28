@@ -1,5 +1,5 @@
 set.seed(1)
-d <- simulate_cpn_data(n = 300)
+d <- simulate_cpn_data(n = 300, beta = c(-0.5, -0.3, 0.3))
 d$ex <- stats::runif(300, 0.5, 2)
 
 test_that("simulate_cpn_data does not reset the random seed", {
@@ -56,4 +56,22 @@ test_that("bcpn handles missing values and has its own plot method", {
   on.exit(grDevices::dev.off())
   expect_no_error(plot(fit))
   expect_no_error(plot(coda::as.mcmc.list(coda::mcmc(cbind(a = 1:10)))))
+})
+
+test_that("the default k_max is enough for small Poisson means", {
+  set.seed(3)
+  k <- stats::rpois(500, 2)
+  dat <- data.frame(y = stats::rnorm(500, k, sqrt(k)))
+  expect_no_warning(fit <- cpn(y ~ 1, data = dat))
+  expect_equal(fit$k_max, 10)
+  wide <- cpn(y ~ 1, data = dat, k_max = 100)
+  expect_equal(fit$neg_log_likelihood, wide$neg_log_likelihood,
+               tolerance = 1e-5)
+})
+
+test_that("a biased fit with the default k_max gives a warning", {
+  set.seed(3)
+  k <- stats::rpois(500, 10)
+  dat <- data.frame(y = stats::rnorm(500, k, sqrt(k)))
+  expect_warning(cpn(y ~ 1, data = dat), "k_max")
 })

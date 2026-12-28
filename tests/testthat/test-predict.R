@@ -1,6 +1,6 @@
 
 set.seed(123)
-test_data <- simulate_cpn_data()
+test_data <- simulate_cpn_data(beta = c(-0.5, -0.3, 0.3))
 
 
 test_that("predict.cpn returns expected values without newdata", {
@@ -34,7 +34,7 @@ test_that("predict.cpn returns expected values without newdata", {
 
 test_that("predict.cpn works with newdata", {
   set.seed(123)
-  test_data <- simulate_cpn_data()
+  test_data <- simulate_cpn_data(beta = c(-0.5, -0.3, 0.3))
   fit <- cpn(y ~ x1 + x2, data = test_data)
 
   newdata <- test_data[1:10, ]
@@ -55,7 +55,7 @@ test_that("predict.cpn works with newdata", {
 
 test_that("predict.cpn handles factor levels correctly in newdata", {
   set.seed(123)
-  test_data <- simulate_cpn_data()
+  test_data <- simulate_cpn_data(beta = c(-0.5, -0.3, 0.3))
   fit <- cpn(y ~ x1 + x2, data = test_data)
 
   newdata <- test_data[1:5, ]

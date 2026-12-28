@@ -14,7 +14,10 @@
 #' @param sigma_init Optional initial value for the Normal standard deviation.
 #'   If `NULL`, moment-based starting values are used.
 #' @param k_max Upper limit of summation used in approximating the Poisson
-#'   convolution. Should be between 10 and 100. Default is 10.
+#'   convolution. Should be between 10 and 100. Default is 10. If it is too
+#'   small, estimates may be biased, even for Poisson means around 10. A
+#'   warning is given when this is detected; refit with `k_max = 100` and
+#'   compare the results.
 #'
 #' @details
 #' The function fits a regression model where the response is assumed to follow
@@ -137,8 +140,19 @@ cpn <- function(formula, # nolint: cyclocomp_linter.
   # Compute fitted values (linear predictor)
   eta <- as.vector(X %*% beta_hat[seq_len(ncol(X))]) + offset
   lambda_hat <- exp(eta) # Poisson mean
-  if (any(stats::ppois(k_max, lambda_hat, lower.tail = FALSE) > 0.01)) {
-    warning("k_max is too small for the fitted Poisson means; increase k_max")
+  # Truncation pulls the fitted lambda down, so the tail probability alone can
+  # miss a bad fit. Also compare with a much longer sum at the same estimates
+  longer <- cpn_neg_log_likelihood(beta_hat, X, y, k_max = 200,
+                                   offset = offset)
+  if (any(stats::ppois(k_max, lambda_hat, lower.tail = FALSE) > 0.01) ||
+        isTRUE(abs(fit$value - longer) > 0.1)) {
+    advice <- if (k_max < 100) {
+      "refit with k_max = 100 and compare"
+    } else {
+      "consider a normal regression model"
+    }
+    warning("k_max = ", k_max, " may be too small and estimates may be ",
+            "biased; ", advice)
   }
   mu_hat <- beta_hat["mu"]
   sigma_hat <- beta_hat["sigma"]
