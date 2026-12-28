@@ -91,7 +91,7 @@ set.seed(123)
 data <- simulate_cpn_data()
 
 fit <- cpn(y ~ x1 + x2, data = data)
-#> Warning: k_max is too small for the fitted Poisson means; increase k_max
+#> Warning: k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare
 predict(fit, type = "response", interval = "confidence")
 #>           fit        lwr       upr
 #> 1   2.0809657 1.37950885 2.7824226

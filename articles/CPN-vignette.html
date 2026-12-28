@@ -57,7 +57,7 @@
                         <h4 data-toc-skip class="author">Laszlo
 Pecze</h4>
             
-            <h4 data-toc-skip class="date">2026-12-27</h4>
+            <h4 data-toc-skip class="date">2026-12-28</h4>
       
 
       <div class="d-none name"><code>CPN-vignette.Rmd</code></div>
@@ -201,8 +201,8 @@ standard formula interface. The response variable y is modeled as a
 function of predictors x1 (categorical) and x2 (continuous).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cpn.html">cpn</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span></span>
-<span><span class="co"># Warning in cpn(y ~ x1 + x2, data = data): k_max is too small for the fitted</span></span>
-<span><span class="co"># Poisson means; increase k_max</span></span></code></pre></div>
+<span><span class="co"># Warning in cpn(y ~ x1 + x2, data = data): k_max = 10 may be too small and</span></span>
+<span><span class="co"># estimates may be biased; refit with k_max = 100 and compare</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="summary-of-results">Summary of Results<a class="anchor" aria-label="anchor" href="#summary-of-results"></a>
@@ -310,8 +310,8 @@ This examines the incremental contribution of each predictor to the
 model’s fit, based on the order in which they appear in the formula.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co"># Warning in cpn(current_formula, data = data, k_max = x$k_max): k_max is too</span></span>
-<span><span class="co"># small for the fitted Poisson means; increase k_max</span></span>
+<span><span class="co"># Warning in cpn(current_formula, data = data, k_max = x$k_max): k_max = 10 may</span></span>
+<span><span class="co"># be too small and estimates may be biased; refit with k_max = 100 and compare</span></span>
 <span><span class="co">#       Term     Df Deviance Resid. Df Resid. Dev   Pr(&gt;Chi) Signif</span></span>
 <span><span class="co">#  Residuals                        97      112.3                  </span></span>
 <span><span class="co">#         x1      1   6.7993        96     108.16  0.0091193     **</span></span>

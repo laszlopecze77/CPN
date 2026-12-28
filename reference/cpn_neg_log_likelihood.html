@@ -85,8 +85,8 @@ truncation in likelihood approximation (default is 10).</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The function computes the likelihood for each observation as a
 weighted sum over a finite number of Poisson-Normal mixtures,
-truncating at <code>k_max</code>. If any resulting likelihood is zero, the function
-returns <code>Inf</code> to penalize the parameter set.</p>
+truncating at <code>k_max</code>. The sum is evaluated on the log scale. If the
+log-likelihood is not finite, the function returns <code>Inf</code>.</p>
     </div>
 
     <div class="section level2">

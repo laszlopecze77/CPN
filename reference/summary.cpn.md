@@ -81,7 +81,7 @@ data <- simulate_cpn_data()
 
 # Sequential analysis of deviance
 fit <- cpn(y ~ x1 + x2, data = data)
-#> Warning: k_max is too small for the fitted Poisson means; increase k_max
+#> Warning: k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare
 summary(fit)
 #> Call:
 #> cpn(formula = y ~ x1 + x2, data = data)

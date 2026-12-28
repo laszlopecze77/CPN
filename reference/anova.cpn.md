@@ -56,9 +56,9 @@ data <- simulate_cpn_data()
 
 # Sequential analysis of deviance
 fit <- cpn(y ~ x1 + x2, data = data)
-#> Warning: k_max is too small for the fitted Poisson means; increase k_max
+#> Warning: k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare
 anova(fit)
-#> Warning: k_max is too small for the fitted Poisson means; increase k_max
+#> Warning: k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare
 #>       Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
 #>  Residuals                        97      112.3                  
 #>         x1      1   6.7993        96     108.16  0.0091193     **
@@ -69,7 +69,7 @@ anova(fit)
 # Model comparison
 fit1 <- cpn(y ~ x1, data = data)
 fit2 <- cpn(y ~ x1 + x2, data = data)
-#> Warning: k_max is too small for the fitted Poisson means; increase k_max
+#> Warning: k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare
 anova(fit1, fit2)
 #>    Model Resid. Df Resid. Dev     Df Deviance   Pr(>Chi) Signif
 #>  Model 1        95     98.288                                  

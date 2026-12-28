@@ -71,8 +71,8 @@ and `Diff` if applicable).
 The model assumes the response follows a Compound Poisson-Normal
 distribution where the count variable \\X\\ is Poisson-distributed with
 a log-linear model for its rate parameter, and the observations \\y\\
-are normal with mean \\\\\mu\\ X\\ and variance \\\\\sigma\\^2 / X\\
-(with a large variance if \\X=0\\).
+are normal with mean \\\\\mu\\ X\\ and variance \\\\\sigma\\^2 X\\ (with
+a large variance if \\X=0\\).
 
 The parameter `k_max` truncates the Poisson rate at a maximum value to
 avoid numerical issues in JAGS.
@@ -105,19 +105,19 @@ summary(fit)
 #>    plus standard error of the mean:
 #> 
 #>               Mean     SD Naive SE Time-series SE
-#> Diff        -1.286 0.5182 0.003665       0.006616
-#> Expected[1]  2.843 0.4990 0.003528       0.004340
-#> Expected[2]  1.557 0.3508 0.002480       0.003793
-#> mu           1.837 0.2898 0.002049       0.004063
-#> sigma        2.531 0.2980 0.002107       0.004594
+#> Diff        -1.278 0.5081 0.003593       0.006403
+#> Expected[1]  2.840 0.4902 0.003466       0.004306
+#> Expected[2]  1.562 0.3470 0.002454       0.003859
+#> mu           1.838 0.2863 0.002025       0.004105
+#> sigma        2.524 0.2937 0.002077       0.004336
 #> 
 #> 2. Quantiles for each variable:
 #> 
-#>               2.5%    25%    50%     75%   97.5%
-#> Diff        -2.353 -1.616 -1.271 -0.9263 -0.3088
-#> Expected[1]  1.942  2.496  2.815  3.1607  3.9007
-#> Expected[2]  0.950  1.306  1.529  1.7758  2.3211
-#> mu           1.294  1.638  1.825  2.0218  2.4437
-#> sigma        2.016  2.321  2.507  2.7159  3.1771
+#>                2.5%    25%    50%     75%   97.5%
+#> Diff        -2.3204 -1.605 -1.263 -0.9309 -0.3266
+#> Expected[1]  1.9593  2.499  2.807  3.1511  3.8757
+#> Expected[2]  0.9693  1.315  1.532  1.7751  2.3223
+#> mu           1.3135  1.639  1.825  2.0220  2.4397
+#> sigma        2.0121  2.317  2.502  2.7093  3.1494
 #> 
 ```

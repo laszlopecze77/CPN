@@ -44,8 +44,8 @@ invalid parameters are provided or numerical issues occur.
 
 The function computes the likelihood for each observation as a weighted
 sum over a finite number of Poisson-Normal mixtures, truncating at
-`k_max`. If any resulting likelihood is zero, the function returns `Inf`
-to penalize the parameter set.
+`k_max`. The sum is evaluated on the log scale. If the log-likelihood is
+not finite, the function returns `Inf`.
 
 ## Examples
 

@@ -35,7 +35,10 @@ cpn(formula, data = NULL, mu_init = NULL, sigma_init = NULL, k_max = 10)
 - k_max:
 
   Upper limit of summation used in approximating the Poisson
-  convolution. Should be between 10 and 100. Default is 10.
+  convolution. Should be between 10 and 100. Default is 10. If it is too
+  small, estimates may be biased, even for Poisson means around 10. A
+  warning is given when this is detected; refit with `k_max = 100` and
+  compare the results.
 
 ## Value
 
@@ -145,7 +148,7 @@ set.seed(123)
 data <- simulate_cpn_data()
 
 fit <- cpn(y ~ x1 + x2, data = data)
-#> Warning: k_max is too small for the fitted Poisson means; increase k_max
+#> Warning: k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare
 summary(fit)
 #> Call:
 #> cpn(formula = y ~ x1 + x2, data = data)

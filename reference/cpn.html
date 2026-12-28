@@ -82,7 +82,10 @@ If <code>NULL</code>, moment-based starting values are used.</p></dd>
 
 <dt id="arg-k-max">k_max<a class="anchor" aria-label="anchor" href="#arg-k-max"></a></dt>
 <dd><p>Upper limit of summation used in approximating the Poisson
-convolution. Should be between 10 and 100. Default is 10.</p></dd>
+convolution. Should be between 10 and 100. Default is 10. If it is too
+small, estimates may be biased, even for Poisson means around 10. A
+warning is given when this is detected; refit with <code>k_max = 100</code> and
+compare the results.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -175,7 +178,7 @@ Rank-deficient design matrices are rejected.</p>
 <span class="r-in"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="simulate_cpn_data.html">simulate_cpn_data</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">cpn</span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>k_max is too small for the fitted Poisson means; increase k_max</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Call:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> cpn(formula = y ~ x1 + x2, data = data)</span>

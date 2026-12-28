@@ -123,8 +123,8 @@ function of predictors x1 (categorical) and x2 (continuous).
 ``` r
 
 fit <- cpn(y ~ x1 + x2, data = data)
-# Warning in cpn(y ~ x1 + x2, data = data): k_max is too small for the fitted
-# Poisson means; increase k_max
+# Warning in cpn(y ~ x1 + x2, data = data): k_max = 10 may be too small and
+# estimates may be biased; refit with k_max = 100 and compare
 ```
 
 ## Summary of Results
@@ -249,8 +249,8 @@ model’s fit, based on the order in which they appear in the formula.
 ``` r
 
 anova(fit)
-# Warning in cpn(current_formula, data = data, k_max = x$k_max): k_max is too
-# small for the fitted Poisson means; increase k_max
+# Warning in cpn(current_formula, data = data, k_max = x$k_max): k_max = 10 may
+# be too small and estimates may be biased; refit with k_max = 100 and compare
 #       Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
 #  Residuals                        97      112.3                  
 #         x1      1   6.7993        96     108.16  0.0091193     **
