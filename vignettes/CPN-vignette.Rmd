@@ -81,7 +81,7 @@ In theory, the compound distribution sums over an infinite range of possible Poi
 
 ## Getting Started
 
-To use the function, load the package:
+To use the package, load it:
 
 ```{r library}
 library(CPN)
@@ -91,64 +91,37 @@ library(CPN)
 
 We’ll simulate a dataset that mimics typical CPN behavior. This includes both categorical and continuous predictors, and outcomes generated via a Poisson count of normally distributed values.
 
-```{r simu0, message=FALSE, warning=FALSE, include=FALSE}
-simulate_cpn_data <- function(n = 100,
-                              beta = c(0.5, -0.3, 0.7),
-                              mu = 1,
-                              sigma = 2) {
-  # Simulate predictors
-  x1 <- factor(sample(c("A", "B"), size = n, replace = TRUE))  # Categorical
-  x2 <- rnorm(n)  # Continuous
+The package function `simulate_cpn_data()` uses these true values by default, so you can compare them with the estimates below:
 
-  # Create model matrix (includes intercept and dummy variable for x1)
-  X <- model.matrix(~ x1 + x2) # nolint
+- \( \log \lambda = 0.5 - 0.3 \cdot [x_1 = B] + 0.7 \cdot x_2 \)
+- \( \mu = 1 \) and \( \sigma = 2 \)
 
-  # Compute linear predictor and Poisson rates
-  eta <- X %*% beta
-  lambda <- exp(eta)
-
-  # Simulate response variable
-  y <- numeric(n)
-  for (i in 1:n) {
-    k <- stats::rpois(1, lambda[i])
-    if (k > 0) {
-      y[i] <- sum(stats::rnorm(k, mean = mu, sd = sigma))
-    } else {
-      y[i] <- 0
-    }
-  }
-
-  # Return as a data.frame
-  data.frame(y = y, x1 = x1, x2 = x2)
-}
-```
-
-```{r simu, message=FALSE, warning=FALSE}
+```{r simu}
 set.seed(123)
 data <- simulate_cpn_data()
 head(data)
 ```
 
-
 ## Plot the simulated data
 
-Visualize the response y against predictor x2, colored by group x1.
-```{r simuplot, message=FALSE, warning=FALSE}
-# Scatter plot of y vs x1
+Visualize the response `y` in each group of `x1`.
+
+```{r simuplot}
 stripchart(
   y ~ x1, data = data,
   vertical = TRUE, method = "jitter",
   pch = 19, cex = 0.6,
-  col = c("blue",  "red"),
+  col = c("blue", "red"),
   xlab = "x1", ylab = "y",
-  main = "Scatter Plot of y by x1"
+  main = "y by x1"
 )
-
 ```
 
-##  Fit the CPN Model
+## Fit the CPN Model
+
 Fit a Compound Poisson-Normal regression model to the data using a standard formula interface. The response variable y is modeled as a function of predictors x1 (categorical) and x2 (continuous).
-```{r}
+
+```{r fit}
 fit <- cpn(y ~ x1 + x2, data = data)
 ```
 
@@ -169,16 +142,15 @@ fit100 <- cpn(y ~ x1 + x2, data = data, k_max = 100)
 
 # Compare parameter estimates
 rbind(
-  k_max_10 = c(coef(fit), mu = fit$mu, sigma = fit$sigma),
-  k_max_30 = c(coef(fit30), mu = fit30$mu, sigma = fit30$sigma),
-  k_max_100 = c(coef(fit100), mu = fit100$mu, sigma = fit100$sigma)
+  k_max_10 = coef(fit),
+  k_max_30 = coef(fit30),
+  k_max_100 = coef(fit100)
 )
 ```
 
-
 The estimates obtained with `k_max = 10` differ from those obtained with larger values, whereas the estimates for `k_max = 30` and `k_max = 100` are identical to the displayed precision. Thus, `k_max = 30` appears sufficient for this dataset.
 
-For the subsequent analyses, we use the model fitted with `k_max = 30`:
+For the subsequent analyses, we use `fit30`, the model fitted with `k_max = 30`.
 
 **Recommendation:** When a warning is issued, increase `k_max` (e.g., to 100) and compare the parameter estimates. Choose the smallest value that provides stable estimates, balancing numerical accuracy and computational efficiency.
 
@@ -188,6 +160,16 @@ Obtain a summary of the fitted model, including coefficient estimates, standard 
 
 ```{r summary}
 summary(fit30)
+```
+
+### Reading the output
+
+The coefficients act on the logarithm of the expected number of events, \( \lambda \). Holding other predictors fixed, a one-unit increase in `x2` multiplies \( \lambda \), and therefore \( \mathbb{E}[Y] = \lambda\mu \), by `exp(coefficient)`. The `x1B` coefficient gives the same kind of ratio for group B compared with group A.
+
+`mu` is the average contribution of one event and `sigma` is its standard deviation. They are shared by all observations.
+
+```{r ratios}
+exp(coef(fit30, full = FALSE)[-1])
 ```
 
 ## Extracting Model Components
@@ -201,7 +183,7 @@ fit30$sigma
 fit30$fitted_values[1:10]
 ```
 
-## Coefficients and Interpretation
+## Coefficients
 
 Use `coef()` to extract model coefficients. Setting `full = FALSE` shows only the linear predictor coefficients, excluding auxiliary parameters such as `mu` and `sigma`.
 
@@ -212,10 +194,11 @@ coef(fit30, full = FALSE)
 
 ## Diagnostics and Residuals
 
-Basic diagnostic plots and residuals help assess model fit and identify potential non-linearity or outliers.
+Basic diagnostic plots and residuals help assess model fit. Look for trends or unusually large values in the residual plot, and for marked departures from the line in the Q-Q plot. Because `y` has a point mass at zero, the zeros can form a visible band, and exact normality of the residuals should not be expected.
 
 ```{r diagnostics}
 plot(fit30)
+plot(fit30, which = "qq")
 residuals(fit30)[1:10]
 ```
 
@@ -236,6 +219,8 @@ The function `anova(fit30)` provides a sequential (Type I) analysis of deviance.
 ```{r anova}
 anova(fit30)
 ```
+
+`Deviance` is the likelihood ratio statistic, twice the gain in log-likelihood when a term is added. It is not the difference between successive `Resid. Dev` values, because `mu` and `sigma` are re-estimated in every model.
 
 ## Model Update and Comparison
 
@@ -265,7 +250,7 @@ By default, `predict()` uses the original dataset used for model fitting. You ca
 
 ```{r predict-original}
 # Point predictions on the response scale
-predict(fit, type = "response")[1:5]
+predict(fit30, type = "response")[1:5]
 
 # Confidence intervals for response predictions
 predict(fit30, type = "response",
@@ -309,14 +294,38 @@ When `interval = "confidence"` is used:
 (\mu \cdot \exp(\eta))^2 \cdot \text{Var}[\eta]
 +
 (\exp(\eta))^2 \cdot \text{Var}[\mu]
++
+2 \mu \cdot \exp(2\eta) \cdot \text{Cov}[\eta, \mu]
 }
 \]
 
 This provides a more complete reflection of uncertainty when predicting expected values of the compound outcome.
 
+## Estimated Marginal Means with `emmeans`
+
+`cpn` objects work with the `emmeans` package, which summarizes and compares groups while holding numeric predictors at a reference value (by default, their mean).
+
+```{r emmeans, message=FALSE}
+library(emmeans)
+
+# Expected outcome E[Y] in each group
+emm <- emmeans(fit30, ~ x1, type = "response", mode = "mean")
+emm
+
+# Ratio between the groups
+pairs(emm)
+
+# Expected number of events (lambda) in each group
+emmeans(fit30, ~ x1, type = "response")
+```
+
+With `mode = "mean"`, `emmeans` estimates \( \mathbb{E}[Y] = \lambda\mu \), and its standard errors include the uncertainty in `mu`. This requires a positive estimate of `mu`. Without `mode`, it estimates the event rate \( \lambda \).
+
+The point estimates agree with `predict()` at the same predictor values. The confidence limits differ slightly, because `emmeans` builds them on the log scale and `predict()` on the response scale.
+
 ## Conclusion
 
-The `CPN` package enables effective modeling of semicontinuous data using the Compound Poisson-Normal model. It supports flexible model specification, S3 methods for diagnostics and inference, and prediction on new data.
+The `CPN` package enables effective modeling of data with exact zeros and continuous non-zero values using the Compound Poisson-Normal model. It supports flexible model specification, S3 methods for diagnostics and inference, and prediction on new data.
 
 When fitting the model, the truncation parameter `k_max` should be sufficiently large to ensure stable parameter estimates while avoiding unnecessary computational cost. For more advanced use, refer to the function documentation or the package reference manual.
 
