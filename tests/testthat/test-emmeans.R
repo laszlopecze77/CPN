@@ -77,3 +77,80 @@ test_that(
     }
   }
 )
+
+test_that("pairwise contrasts are identical for rate and mean modes", {
+  set.seed(1234)
+  data <- simulate_cpn_data()
+  # Fit using a larger truncation limit
+  fit30 <- cpn(y ~ x1 + x2, data = data, k_max = 30)
+  # Estimate marginal means
+  rate <- emmeans(
+    fit30,
+    ~ x1,
+    type = "response"
+  )
+
+  mean_outcome <- emmeans(
+    fit30,
+    ~ x1,
+    type = "response",
+    mode = "mean"
+  )
+
+  # Calculate pairwise contrasts
+  pairs_rate <- as.data.frame(pairs(rate))
+  pairs_mean <- as.data.frame(pairs(mean_outcome))
+
+  # Check that the same contrast is evaluated
+  expect_identical(
+    pairs_rate$contrast,
+    pairs_mean$contrast
+  )
+
+  # Check equality of pairwise statistics
+  expect_equal(
+    pairs_rate$ratio,
+    pairs_mean$ratio,
+    tolerance = 1e-8
+  )
+
+  expect_equal(
+    pairs_rate$SE,
+    pairs_mean$SE,
+    tolerance = 1e-8
+  )
+
+  expect_equal(
+    pairs_rate$z.ratio,
+    pairs_mean$z.ratio,
+    tolerance = 1e-8
+  )
+
+  expect_equal(
+    pairs_rate$p.value,
+    pairs_mean$p.value,
+    tolerance = 1e-8
+  )
+
+  # Check null hypothesis
+  expect_equal(
+    pairs_rate$null,
+    pairs_mean$null
+  )
+
+  # Check degrees of freedom
+  expect_equal(
+    pairs_rate$df,
+    pairs_mean$df
+  )
+})
+
+test_that("mode = 'mean' returns mu * lambda", {
+  set.seed(123)
+  d <- simulate_cpn_data()
+  fit <- cpn(y ~ x1, data = d)
+  rate <- summary(emmeans::emmeans(fit, ~x1, type = "response"))
+  avg <- summary(emmeans::emmeans(fit, ~x1, type = "response",
+                                  mode = "mean"))
+  expect_equal(avg$response, rate$response * unname(fit$mu))
+})
