@@ -152,66 +152,104 @@ Fit a Compound Poisson-Normal regression model to the data using a standard form
 fit <- cpn(y ~ x1 + x2, data = data)
 ```
 
-##  Summary of Results
-Get a summary of the fitted model, including coefficient estimates, standard errors, z-values, and p-values. The summary also includes estimates of the mu and sigma parameters (mean and SD of the normal component) and model fit statistics like AIC.
-```{r}
-summary(fit)
+## Choosing the Truncation Parameter (`k_max`)
+
+The CPN likelihood involves an infinite summation over the possible values of the latent Poisson variable. Since evaluating an infinite sum is not computationally feasible, the calculation is approximated using a finite number of terms, controlled by `k_max`.
+
+The default value is `k_max = 10`. However, this may be insufficient for some datasets. A value that is too small can result in an inaccurate likelihood and potentially biased parameter estimates.
+
+Increasing `k_max` improves the approximation but also increases computational time, as more terms must be evaluated during model fitting. Therefore, the goal is to select a value large enough to obtain stable estimates without unnecessary computational cost.
+
+The package automatically warns when the default truncation limit may be insufficient. In such cases, we recommend refitting the model with larger values of `k_max` and comparing the parameter estimates:
+
+```{r kmax-comparison}
+# Refit using larger truncation limits
+fit30 <- cpn(y ~ x1 + x2, data = data, k_max = 30)
+fit100 <- cpn(y ~ x1 + x2, data = data, k_max = 100)
+
+# Compare parameter estimates
+rbind(
+  k_max_10 = c(coef(fit), mu = fit$mu, sigma = fit$sigma),
+  k_max_30 = c(coef(fit30), mu = fit30$mu, sigma = fit30$sigma),
+  k_max_100 = c(coef(fit100), mu = fit100$mu, sigma = fit100$sigma)
+)
 ```
 
-##  Extracting Model Components
+
+The estimates obtained with `k_max = 10` differ from those obtained with larger values, whereas the estimates for `k_max = 30` and `k_max = 100` are identical to the displayed precision. Thus, `k_max = 30` appears sufficient for this dataset.
+
+For the subsequent analyses, we use the model fitted with `k_max = 30`:
+
+**Recommendation:** When a warning is issued, increase `k_max` (e.g., to 100) and compare the parameter estimates. Choose the smallest value that provides stable estimates, balancing numerical accuracy and computational efficiency.
+
+## Summary of Results
+
+Obtain a summary of the fitted model, including coefficient estimates, standard errors, z-values, and p-values. The summary also includes estimates of `mu` and `sigma` (mean and standard deviation of the normal component) and model fit statistics such as AIC.
+
+```{r summary}
+summary(fit30)
+```
+
+## Extracting Model Components
+
 You can directly access key components of the fitted model object:
-```{r}
-fit$coefficients
-fit$mu
-fit$sigma
-fit$fitted_values[1:10]  # preview only
+
+```{r components}
+fit30$coefficients
+fit30$mu
+fit30$sigma
+fit30$fitted_values[1:10]
 ```
 
-##  Coefficients and Interpretation
-Use coef() to extract model coefficients. Setting full = FALSE shows only the linear predictor coefficients (excluding auxiliary parameters like mu and sigma).
+## Coefficients and Interpretation
+
+Use `coef()` to extract model coefficients. Setting `full = FALSE` shows only the linear predictor coefficients, excluding auxiliary parameters such as `mu` and `sigma`.
 
 ```{r coef}
-coef(fit)
-coef(fit, full = FALSE)  # Includes only linear predictors
+coef(fit30)
+coef(fit30, full = FALSE)
 ```
 
-##  Diagnostics and Residuals
-Basic diagnostic plots and residuals help check model fit and detect issues like non-linearity or outliers.
+## Diagnostics and Residuals
+
+Basic diagnostic plots and residuals help assess model fit and identify potential non-linearity or outliers.
+
 ```{r diagnostics}
-plot(fit)
-residuals(fit)[1:10]
+plot(fit30)
+residuals(fit30)[1:10]
 ```
 
-##  Likelihood and Information Criteria
-These metrics are useful for comparing model fit. `logLik()` gives the log-likelihood, `AIC()` the Akaike Information Criterion (lower is better), and `vcov()` returns the variance-covariance matrix of the parameters.
+## Likelihood and Information Criteria
+
+These metrics are useful for assessing and comparing model fit. `logLik()` gives the log-likelihood, `AIC()` the Akaike Information Criterion (lower values indicate a better trade-off between fit and model complexity), and `vcov()` returns the variance-covariance matrix of the parameters.
 
 ```{r fitstats}
-logLik(fit)
-AIC(fit)
-vcov(fit)
+logLik(fit30)
+AIC(fit30)
+vcov(fit30)
 ```
 
 ## Type I Analysis of Deviance
 
-The function `anova(fit)` provides a sequential (Type I) analysis of deviance.  
-This examines the incremental contribution of each predictor to the model's fit, based on the order in which they appear in the formula.
+The function `anova(fit30)` provides a sequential (Type I) analysis of deviance. This examines the incremental contribution of each predictor to the model fit, based on the order in which they appear in the formula.
 
 ```{r anova}
-anova(fit)
+anova(fit30)
 ```
 
 ## Model Update and Comparison
+
 You can update a model (e.g., remove predictors) and compare nested models using the likelihood ratio test:
+
 ```{r update-anova}
-fit2 <- update(fit, . ~ . - x2)
+fit2 <- update(fit30, . ~ . - x2)
 
-anova(fit, fit2)  # Likelihood ratio test
+anova(fit30, fit2)
 ```
-
 
 ## Prediction
 
-Once you have fitted a Compound Poisson-Normal (CPN) regression model using the `cpn()` function, you can generate predictions on both the **original data** and **new observations** using the `predict()` method for `cpn` objects.
+Once you have fitted a Compound Poisson-Normal regression model using the `cpn()` function, you can generate predictions on both the **original data** and **new observations** using the `predict()` method for `cpn` objects.
 
 This method supports three prediction types:
 
@@ -219,7 +257,7 @@ This method supports three prediction types:
 - **"rate"**: Returns the rate component \(\exp(\eta)\), representing the expected number of latent events.
 - **"response"**: Returns the expected response \(\mathbb{E}[Y] = \mu \cdot \exp(\eta)\), combining the frequency and magnitude components of the compound distribution.
 
-Additionally, confidence intervals can be requested using the `interval = "confidence"` argument, which computes approximate **normal-theory confidence intervals** using the **delta method**.
+Additionally, confidence intervals can be requested using the `interval = "confidence"` argument, which computes approximate normal-theory confidence intervals using the delta method.
 
 ### Predicting on the Original Data
 
@@ -230,7 +268,8 @@ By default, `predict()` uses the original dataset used for model fitting. You ca
 predict(fit, type = "response")[1:5]
 
 # Confidence intervals for response predictions
-predict(fit, type = "response", interval = "confidence")[1:5, ]
+predict(fit30, type = "response",
+        interval = "confidence")[1:5, ]
 ```
 
 ### Predicting on New Data
@@ -244,14 +283,17 @@ new_df <- data.frame(
   x2 = c(-0.5, -0.2, -0.3, -0.3)
 )
 
-# Predictions on the link scale (linear predictor η)
-predict(fit, newdata = new_df, type = "link", interval = "confidence")
+# Predictions on the link scale
+predict(fit30, newdata = new_df,
+        type = "link", interval = "confidence")
 
-# Predictions on the rate scale (exp(η))
-predict(fit, newdata = new_df, type = "rate", interval = "confidence")
+# Predictions on the rate scale
+predict(fit30, newdata = new_df,
+        type = "rate", interval = "confidence")
 
-# Predictions on the response scale (μ × exp(η))
-predict(fit, newdata = new_df, type = "response", interval = "confidence")
+# Predictions on the response scale
+predict(fit30, newdata = new_df,
+        type = "response", interval = "confidence")
 ```
 
 ### Confidence Intervals
@@ -259,22 +301,23 @@ predict(fit, newdata = new_df, type = "response", interval = "confidence")
 When `interval = "confidence"` is used:
 
 - On the **link** and **rate** scales, confidence intervals are based solely on the uncertainty in the regression coefficients (\(\beta\)).
-- On the **response** scale, the intervals additionally incorporate uncertainty in the mean magnitude parameter (\(\mu\)) using the **delta method**:
+- On the **response** scale, the intervals additionally incorporate uncertainty in the mean magnitude parameter (\(\mu\)) using the delta method:
 
 \[
-\text{SE}[\mu \cdot \exp(\eta)] \approx \sqrt{(\mu \cdot \exp(\eta))^2 \cdot \text{Var}[\eta] + (\exp(\eta))^2 \cdot \text{Var}[\mu]}
+\text{SE}[\mu \cdot \exp(\eta)] \approx
+\sqrt{
+(\mu \cdot \exp(\eta))^2 \cdot \text{Var}[\eta]
++
+(\exp(\eta))^2 \cdot \text{Var}[\mu]
+}
 \]
 
-This provides a more accurate reflection of total uncertainty when predicting expected values of the compound outcome.
-
-```
+This provides a more complete reflection of uncertainty when predicting expected values of the compound outcome.
 
 ## Conclusion
 
-The `CPN` package enables effective modeling of semicontinuous data using the
-Compound Poisson-Normal model. It supports flexible model specification, S3
-methods for diagnostics and inference, and prediction on new data. For more
-advanced use, refer to the function documentation or the package reference
-manual.
+The `CPN` package enables effective modeling of semicontinuous data using the Compound Poisson-Normal model. It supports flexible model specification, S3 methods for diagnostics and inference, and prediction on new data.
 
-##  References
+When fitting the model, the truncation parameter `k_max` should be sufficiently large to ensure stable parameter estimates while avoiding unnecessary computational cost. For more advanced use, refer to the function documentation or the package reference manual.
+
+## References
