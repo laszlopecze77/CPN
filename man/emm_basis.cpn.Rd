@@ -4,7 +4,7 @@
 \alias{emm_basis.cpn}
 \title{Basis for Estimated Marginal Means for Compound Poisson-Normal Models}
 \usage{
-\method{emm_basis}{cpn}(object, trms, xlev, grid, ...)
+\method{emm_basis}{cpn}(object, trms, xlev, grid, ..., mode = c("rate", "mean"))
 }
 \arguments{
 \item{object}{A fitted model object of class \code{"cpn"} returned by a call to
@@ -19,6 +19,10 @@ provided by \pkg{emmeans}.}
 to be computed.}
 
 \item{...}{Additional arguments (currently unused).}
+
+\item{mode}{Quantity to estimate: \code{"rate"} (default) for the
+Poisson mean \eqn{\lambda}, or \code{"mean"} for
+\eqn{E[Y] = \mu \lambda}, which requires a positive \code{mu}.}
 }
 \value{
 A list with the components required by \pkg{emmeans}:

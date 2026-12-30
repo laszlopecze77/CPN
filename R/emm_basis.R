@@ -11,6 +11,9 @@
 #' @param xlev A list of levels for factors in the reference grid.
 #' @param grid A data frame representing the reference grid for which EMMs are
 #'   to be computed.
+#' @param mode Quantity to estimate: \code{"rate"} (default) for the
+#'   Poisson mean \eqn{\lambda}, or \code{"mean"} for
+#'   \eqn{E[Y] = \mu \lambda}, which requires a positive \code{mu}.
 #' @param ... Additional arguments (currently unused).
 #'
 #' @return A list with the components required by \pkg{emmeans}:
@@ -30,7 +33,9 @@
 #' @importFrom stats model.matrix vcov .getXlevels delete.response qnorm rnorm
 #' @importFrom emmeans emm_basis recover_data
 #' @export
-emm_basis.cpn <- function(object, trms, xlev, grid, ...) { # nolint
+emm_basis.cpn <- function(object, trms, xlev, grid, ..., # nolint
+                          mode = c("rate", "mean")) {
+  mode <- match.arg(mode)
 
   # Construct the model matrix based on the reference grid and terms
   X <- model.matrix(trms, grid) # nolint
@@ -51,6 +56,21 @@ emm_basis.cpn <- function(object, trms, xlev, grid, ...) { # nolint
 
   # Reorder and subset X to match the order of bhat
   X <- X[, names(bhat), drop = FALSE] # nolint
+
+  # E[Y] = mu * lambda, so log E[Y] = X beta + log(mu). Add log(mu) as an
+  # extra coefficient, so that SEs include its uncertainty (delta method)
+  if (mode == "mean") {
+    mu <- unname(object$mu)
+    if (mu <= 0) {
+      stop("mode = \"mean\" needs a positive mu; use mode = \"rate\"")
+    }
+    X <- cbind(X, log_mu = 1) # nolint
+    bhat <- c(bhat, log_mu = log(mu))
+    keep <- c(names(object$coefficients), "mu")
+    J <- diag(c(rep(1, length(keep) - 1), 1 / mu)) # nolint
+    V <- J %*% V_full[keep, keep] %*% J # nolint
+    dimnames(V) <- list(names(bhat), names(bhat)) # nolint
+  }
 
   # Specify no penalized or nuisance basis functions (not used in this model)
   nbasis <- matrix(0, 0, length(bhat))
