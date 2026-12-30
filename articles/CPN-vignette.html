@@ -57,7 +57,7 @@
                         <h4 data-toc-skip class="author">Laszlo
 Pecze</h4>
             
-            <h4 data-toc-skip class="date">2026-12-28</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
 
       <div class="d-none name"><code>CPN-vignette.Rmd</code></div>
@@ -154,7 +154,7 @@ chosen so that the remaining tail probability is negligible.</p>
 <div class="section level2">
 <h2 id="getting-started">Getting Started<a class="anchor" aria-label="anchor" href="#getting-started"></a>
 </h2>
-<p>To use the function, load the package:</p>
+<p>To use the package, load it:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://laszlopecze77.github.io/CPN/">CPN</a></span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -164,6 +164,16 @@ chosen so that the remaining tail probability is negligible.</p>
 <p>We’ll simulate a dataset that mimics typical CPN behavior. This
 includes both categorical and continuous predictors, and outcomes
 generated via a Poisson count of normally distributed values.</p>
+<p>The package function <code><a href="../reference/simulate_cpn_data.html">simulate_cpn_data()</a></code> uses these true
+values by default, so you can compare them with the estimates below:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>λ</mi><mo>=</mo><mn>0.5</mn><mo>−</mo><mn>0.3</mn><mo>⋅</mo><mo stretchy="false" form="prefix">[</mo><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mi>B</mi><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mn>0.7</mn><mo>⋅</mo><msub><mi>x</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\log \lambda = 0.5 - 0.3 \cdot [x_1 = B] + 0.7 \cdot x_2</annotation></semantics></math></li>
+<li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mu = 1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\sigma = 2</annotation></semantics></math>
+</li>
+</ul>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simulate_cpn_data.html">simulate_cpn_data</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -179,17 +189,16 @@ generated via a Poisson count of normally distributed values.</p>
 <div class="section level2">
 <h2 id="plot-the-simulated-data">Plot the simulated data<a class="anchor" aria-label="anchor" href="#plot-the-simulated-data"></a>
 </h2>
-<p>Visualize the response y against predictor x2, colored by group
-x1.</p>
+<p>Visualize the response <code>y</code> in each group of
+<code>x1</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Scatter plot of y vs x1</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/stripchart.html" class="external-link">stripchart</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/stripchart.html" class="external-link">stripchart</a></span><span class="op">(</span></span>
 <span>  <span class="va">y</span> <span class="op">~</span> <span class="va">x1</span>, data <span class="op">=</span> <span class="va">data</span>,</span>
 <span>  vertical <span class="op">=</span> <span class="cn">TRUE</span>, method <span class="op">=</span> <span class="st">"jitter"</span>,</span>
 <span>  pch <span class="op">=</span> <span class="fl">19</span>, cex <span class="op">=</span> <span class="fl">0.6</span>,</span>
-<span>  col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"blue"</span>,  <span class="st">"red"</span><span class="op">)</span>,</span>
+<span>  col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"blue"</span>, <span class="st">"red"</span><span class="op">)</span>,</span>
 <span>  xlab <span class="op">=</span> <span class="st">"x1"</span>, ylab <span class="op">=</span> <span class="st">"y"</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Scatter Plot of y by x1"</span></span>
+<span>  main <span class="op">=</span> <span class="st">"y by x1"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="CPN-vignette_files/figure-html/simuplot-1.png" class="r-plt" alt="" width="700"></p>
 </div>
@@ -205,143 +214,227 @@ function of predictors x1 (categorical) and x2 (continuous).</p>
 <span><span class="co"># estimates may be biased; refit with k_max = 100 and compare</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="choosing-the-truncation-parameter-k_max">Choosing the Truncation Parameter (<code>k_max</code>)<a class="anchor" aria-label="anchor" href="#choosing-the-truncation-parameter-k_max"></a>
+</h2>
+<p>The CPN likelihood involves an infinite summation over the possible
+values of the latent Poisson variable. Since evaluating an infinite sum
+is not computationally feasible, the calculation is approximated using a
+finite number of terms, controlled by <code>k_max</code>.</p>
+<p>The default value is <code>k_max = 10</code>. However, this may be
+insufficient for some datasets. A value that is too small can result in
+an inaccurate likelihood and potentially biased parameter estimates.</p>
+<p>Increasing <code>k_max</code> improves the approximation but also
+increases computational time, as more terms must be evaluated during
+model fitting. Therefore, the goal is to select a value large enough to
+obtain stable estimates without unnecessary computational cost.</p>
+<p>The package automatically warns when the default truncation limit may
+be insufficient. In such cases, we recommend refitting the model with
+larger values of <code>k_max</code> and comparing the parameter
+estimates:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Refit using larger truncation limits</span></span>
+<span><span class="va">fit30</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cpn.html">cpn</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">data</span>, k_max <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="va">fit100</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cpn.html">cpn</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">data</span>, k_max <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Compare parameter estimates</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
+<span>  k_max_10 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>,</span>
+<span>  k_max_30 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span>,</span>
+<span>  k_max_100 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit100</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#           (Intercept)        x1B        x2        mu    sigma</span></span>
+<span><span class="co"># k_max_10    0.6374374 -0.6072163 0.5360677 0.9604040 1.706180</span></span>
+<span><span class="co"># k_max_30    0.6544089 -0.6220968 0.5539173 0.9405269 1.695273</span></span>
+<span><span class="co"># k_max_100   0.6544089 -0.6220968 0.5539173 0.9405269 1.695273</span></span></code></pre></div>
+<p>The estimates obtained with <code>k_max = 10</code> differ from those
+obtained with larger values, whereas the estimates for
+<code>k_max = 30</code> and <code>k_max = 100</code> are identical to
+the displayed precision. Thus, <code>k_max = 30</code> appears
+sufficient for this dataset.</p>
+<p>For the subsequent analyses, we use <code>fit30</code>, the model
+fitted with <code>k_max = 30</code>.</p>
+<p><strong>Recommendation:</strong> When a warning is issued, increase
+<code>k_max</code> (e.g., to 100) and compare the parameter estimates.
+Choose the smallest value that provides stable estimates, balancing
+numerical accuracy and computational efficiency.</p>
+</div>
+<div class="section level2">
 <h2 id="summary-of-results">Summary of Results<a class="anchor" aria-label="anchor" href="#summary-of-results"></a>
 </h2>
-<p>Get a summary of the fitted model, including coefficient estimates,
-standard errors, z-values, and p-values. The summary also includes
-estimates of the mu and sigma parameters (mean and SD of the normal
-component) and model fit statistics like AIC.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<p>Obtain a summary of the fitted model, including coefficient
+estimates, standard errors, z-values, and p-values. The summary also
+includes estimates of <code>mu</code> and <code>sigma</code> (mean and
+standard deviation of the normal component) and model fit statistics
+such as AIC.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span></span>
 <span><span class="co"># Call:</span></span>
-<span><span class="co"># cpn(formula = y ~ x1 + x2, data = data)</span></span>
+<span><span class="co"># cpn(formula = y ~ x1 + x2, data = data, k_max = 30)</span></span>
 <span><span class="co"># </span></span>
 <span><span class="co"># Deviance Residuals:</span></span>
 <span><span class="co">#     Min      1Q  Median      3Q     Max </span></span>
-<span><span class="co"># -2.1857 -0.8537 -0.1440  0.5428  2.7565 </span></span>
+<span><span class="co"># -2.2129 -0.8704 -0.1514  0.5503  2.9161 </span></span>
 <span><span class="co"># </span></span>
 <span><span class="co"># Coefficients:</span></span>
 <span><span class="co">#             Estimate Std.Error z.value      Pr.z    </span></span>
-<span><span class="co"># (Intercept)  0.63744   0.15191  4.1962 2.715e-05 ***</span></span>
-<span><span class="co"># x1B         -0.60722   0.22934 -2.6476  0.008106 ** </span></span>
-<span><span class="co"># x2           0.53607   0.10792  4.9675 6.782e-07 ***</span></span>
+<span><span class="co"># (Intercept)  0.65441   0.15751  4.1547 3.257e-05 ***</span></span>
+<span><span class="co"># x1B         -0.62210   0.23207 -2.6806  0.007349 ** </span></span>
+<span><span class="co"># x2           0.55392   0.11647  4.7560 1.975e-06 ***</span></span>
 <span><span class="co"># ---</span></span>
 <span><span class="co"># Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
 <span><span class="co"># </span></span>
-<span><span class="co"># Estimated mu parameter: 0.9604</span></span>
-<span><span class="co"># Estimated sigma parameter: 1.7062</span></span>
+<span><span class="co"># Estimated mu parameter: 0.9405</span></span>
+<span><span class="co"># Estimated sigma parameter: 1.6953</span></span>
 <span><span class="co"># </span></span>
-<span><span class="co"># Null deviance: 112.30 on 99 degrees of freedom</span></span>
-<span><span class="co"># Residual deviance: 98.29 on 95 degrees of freedom</span></span>
-<span><span class="co"># AIC: 459.74</span></span></code></pre></div>
+<span><span class="co"># Null deviance: 112.95 on 99 degrees of freedom</span></span>
+<span><span class="co"># Residual deviance: 100.90 on 95 degrees of freedom</span></span>
+<span><span class="co"># AIC: 459.48</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="reading-the-output">Reading the output<a class="anchor" aria-label="anchor" href="#reading-the-output"></a>
+</h3>
+<p>The coefficients act on the logarithm of the expected number of
+events,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>.
+Holding other predictors fixed, a one-unit increase in <code>x2</code>
+multiplies
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>,
+and therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>λ</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[Y] = \lambda\mu</annotation></semantics></math>,
+by <code>exp(coefficient)</code>. The <code>x1B</code> coefficient gives
+the same kind of ratio for group B compared with group A.</p>
+<p><code>mu</code> is the average contribution of one event and
+<code>sigma</code> is its standard deviation. They are shared by all
+observations.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit30</span>, full <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#       x1B        x2 </span></span>
+<span><span class="co"># 0.5368176 1.7400559</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="extracting-model-components">Extracting Model Components<a class="anchor" aria-label="anchor" href="#extracting-model-components"></a>
 </h2>
 <p>You can directly access key components of the fitted model
 object:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">coefficients</span></span>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit30</span><span class="op">$</span><span class="va">coefficients</span></span>
 <span><span class="co"># (Intercept)         x1B          x2 </span></span>
-<span><span class="co">#   0.6374374  -0.6072163   0.5360677</span></span>
-<span><span class="va">fit</span><span class="op">$</span><span class="va">mu</span></span>
-<span><span class="co">#       mu </span></span>
-<span><span class="co"># 0.960404</span></span>
-<span><span class="va">fit</span><span class="op">$</span><span class="va">sigma</span></span>
-<span><span class="co">#   sigma </span></span>
-<span><span class="co"># 1.70618</span></span>
-<span><span class="va">fit</span><span class="op">$</span><span class="va">fitted_values</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span>  <span class="co"># preview only</span></span>
-<span><span class="co">#  [1] 2.0809657 1.7891367 1.7754515 2.0616020 1.6096353 2.2316713 0.4315307</span></span>
-<span><span class="co">#  [8] 1.3542021 1.9414410 2.0396852</span></span></code></pre></div>
+<span><span class="co">#   0.6544089  -0.6220968   0.5539173</span></span>
+<span><span class="va">fit30</span><span class="op">$</span><span class="va">mu</span></span>
+<span><span class="co">#        mu </span></span>
+<span><span class="co"># 0.9405269</span></span>
+<span><span class="va">fit30</span><span class="op">$</span><span class="va">sigma</span></span>
+<span><span class="co">#    sigma </span></span>
+<span><span class="co"># 1.695273</span></span>
+<span><span class="va">fit30</span><span class="op">$</span><span class="va">fitted_values</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span>
+<span><span class="co">#  [1] 2.0821715 1.7811893 1.7671130 2.0731920 1.5968539 2.2501486 0.4119374</span></span>
+<span><span class="co">#  [8] 1.3428909 1.9380821 2.0395060</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="coefficients-and-interpretation">Coefficients and Interpretation<a class="anchor" aria-label="anchor" href="#coefficients-and-interpretation"></a>
+<h2 id="coefficients">Coefficients<a class="anchor" aria-label="anchor" href="#coefficients"></a>
 </h2>
-<p>Use coef() to extract model coefficients. Setting full = FALSE shows
-only the linear predictor coefficients (excluding auxiliary parameters
-like mu and sigma).</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<p>Use <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> to extract model coefficients. Setting
+<code>full = FALSE</code> shows only the linear predictor coefficients,
+excluding auxiliary parameters such as <code>mu</code> and
+<code>sigma</code>.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span></span>
 <span><span class="co"># (Intercept)         x1B          x2          mu       sigma </span></span>
-<span><span class="co">#   0.6374374  -0.6072163   0.5360677   0.9604040   1.7061796</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span>, full <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># Includes only linear predictors</span></span>
+<span><span class="co">#   0.6544089  -0.6220968   0.5539173   0.9405269   1.6952733</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit30</span>, full <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co"># (Intercept)         x1B          x2 </span></span>
-<span><span class="co">#   0.6374374  -0.6072163   0.5360677</span></span></code></pre></div>
+<span><span class="co">#   0.6544089  -0.6220968   0.5539173</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="diagnostics-and-residuals">Diagnostics and Residuals<a class="anchor" aria-label="anchor" href="#diagnostics-and-residuals"></a>
 </h2>
-<p>Basic diagnostic plots and residuals help check model fit and detect
-issues like non-linearity or outliers.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<p>Basic diagnostic plots and residuals help assess model fit. Look for
+trends or unusually large values in the residual plot, and for marked
+departures from the line in the Q-Q plot. Because <code>y</code> has a
+point mass at zero, the zeros can form a visible band, and exact
+normality of the residuals should not be expected.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span></span></code></pre></div>
 <p><img src="CPN-vignette_files/figure-html/diagnostics-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span>
-<span><span class="co">#  [1] -0.25261274 -1.93023318 -0.07225362  0.95829276  0.49272534 -0.03935493</span></span>
-<span><span class="co">#  [7]  1.70465838  0.85678723 -0.11045099 -0.20645550</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit30</span>, which <span class="op">=</span> <span class="st">"qq"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="CPN-vignette_files/figure-html/diagnostics-2.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span>
+<span><span class="co">#  [1] -0.26855375 -1.94618638 -0.08230524  0.95717838  0.49583554 -0.02494426</span></span>
+<span><span class="co">#  [7]  1.73497655  0.86281782 -0.12209258 -0.22100204</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="likelihood-and-information-criteria">Likelihood and Information Criteria<a class="anchor" aria-label="anchor" href="#likelihood-and-information-criteria"></a>
 </h2>
-<p>These metrics are useful for comparing model fit.
+<p>These metrics are useful for assessing and comparing model fit.
 <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code> gives the log-likelihood, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code> the
-Akaike Information Criterion (lower is better), and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>
-returns the variance-covariance matrix of the parameters.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co"># 'log Lik.' -224.8705 (df=5)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co"># [1] 459.741</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#              (Intercept)           x1B            x2           mu        sigma</span></span>
-<span><span class="co"># (Intercept)  0.023076413 -0.0183948698 -0.0025109549 -0.010223513 -0.007322165</span></span>
-<span><span class="co"># x1B         -0.018394870  0.0525980308  0.0002861074  0.002778938 -0.001477897</span></span>
-<span><span class="co"># x2          -0.002510955  0.0002861074  0.0116456673 -0.002750519 -0.001567103</span></span>
-<span><span class="co"># mu          -0.010223513  0.0027789382 -0.0027505187  0.027457194  0.008130989</span></span>
-<span><span class="co"># sigma       -0.007322165 -0.0014778974 -0.0015671034  0.008130989  0.033652981</span></span></code></pre></div>
+Akaike Information Criterion (lower values indicate a better trade-off
+between fit and model complexity), and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> returns the
+variance-covariance matrix of the parameters.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span></span>
+<span><span class="co"># 'log Lik.' -224.7377 (df=5)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span></span>
+<span><span class="co"># [1] 459.4754</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span></span>
+<span><span class="co">#               (Intercept)           x1B            x2           mu</span></span>
+<span><span class="co"># (Intercept)  0.0248092959 -0.0198264749 -0.0007513374 -0.012161340</span></span>
+<span><span class="co"># x1B         -0.0198264749  0.0538578408 -0.0014290974  0.004636741</span></span>
+<span><span class="co"># x2          -0.0007513374 -0.0014290974  0.0135644837 -0.004924574</span></span>
+<span><span class="co"># mu          -0.0121613403  0.0046367407 -0.0049245739  0.029009798</span></span>
+<span><span class="co"># sigma       -0.0084002667 -0.0006465473 -0.0025044009  0.009187914</span></span>
+<span><span class="co">#                     sigma</span></span>
+<span><span class="co"># (Intercept) -0.0084002667</span></span>
+<span><span class="co"># x1B         -0.0006465473</span></span>
+<span><span class="co"># x2          -0.0025044009</span></span>
+<span><span class="co"># mu           0.0091879145</span></span>
+<span><span class="co"># sigma        0.0339386620</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="type-i-analysis-of-deviance">Type I Analysis of Deviance<a class="anchor" aria-label="anchor" href="#type-i-analysis-of-deviance"></a>
 </h2>
-<p>The function <code>anova(fit)</code> provides a sequential (Type I)
-analysis of deviance.<br>
-This examines the incremental contribution of each predictor to the
-model’s fit, based on the order in which they appear in the formula.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co"># Warning in cpn(current_formula, data = data, k_max = x$k_max): k_max = 10 may</span></span>
-<span><span class="co"># be too small and estimates may be biased; refit with k_max = 100 and compare</span></span>
+<p>The function <code>anova(fit30)</code> provides a sequential (Type I)
+analysis of deviance. This examines the incremental contribution of each
+predictor to the model fit, based on the order in which they appear in
+the formula.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span></span>
 <span><span class="co">#       Term     Df Deviance Resid. Df Resid. Dev   Pr(&gt;Chi) Signif</span></span>
-<span><span class="co">#  Residuals                        97      112.3                  </span></span>
-<span><span class="co">#         x1      1   6.7993        96     108.16  0.0091193     **</span></span>
-<span><span class="co">#         x2      1   21.657        95     98.288 3.2607e-06    ***</span></span>
+<span><span class="co">#  Residuals                        97     112.95                  </span></span>
+<span><span class="co">#         x1      1   6.7994        96     108.97  0.0091188     **</span></span>
+<span><span class="co">#         x2      1   21.922        95      100.9 2.8394e-06    ***</span></span>
 <span><span class="co"># ---</span></span>
 <span><span class="co"># Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
+<p><code>Deviance</code> is the likelihood ratio statistic, twice the
+gain in log-likelihood when a term is added. It is not the difference
+between successive <code>Resid. Dev</code> values, because
+<code>mu</code> and <code>sigma</code> are re-estimated in every
+model.</p>
 </div>
 <div class="section level2">
 <h2 id="model-update-and-comparison">Model Update and Comparison<a class="anchor" aria-label="anchor" href="#model-update-and-comparison"></a>
 </h2>
 <p>You can update a model (e.g., remove predictors) and compare nested
 models using the likelihood ratio test:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">.</span> <span class="op">~</span> <span class="va">.</span> <span class="op">-</span> <span class="va">x2</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">fit30</span>, <span class="va">.</span> <span class="op">~</span> <span class="va">.</span> <span class="op">-</span> <span class="va">x2</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">fit2</span><span class="op">)</span>  <span class="co"># Likelihood ratio test</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit30</span>, <span class="va">fit2</span><span class="op">)</span></span>
 <span><span class="co">#    Model Resid. Df Resid. Dev     Df Deviance   Pr(&gt;Chi) Signif</span></span>
-<span><span class="co">#  Model 1        95     98.288                                  </span></span>
-<span><span class="co">#  Model 2        96     108.16      1   21.657 3.2607e-06    ***</span></span>
+<span><span class="co">#  Model 1        95      100.9                                  </span></span>
+<span><span class="co">#  Model 2        96     108.97      1   21.922 2.8394e-06    ***</span></span>
 <span><span class="co"># ---</span></span>
 <span><span class="co"># Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="prediction">Prediction<a class="anchor" aria-label="anchor" href="#prediction"></a>
 </h2>
-<p>Once you have fitted a Compound Poisson-Normal (CPN) regression model
-using the <code><a href="../reference/cpn.html">cpn()</a></code> function, you can generate predictions on
-both the <strong>original data</strong> and <strong>new
-observations</strong> using the <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> method for
-<code>cpn</code> objects.</p>
+<p>Once you have fitted a Compound Poisson-Normal regression model using
+the <code><a href="../reference/cpn.html">cpn()</a></code> function, you can generate predictions on both
+the <strong>original data</strong> and <strong>new observations</strong>
+using the <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> method for <code>cpn</code>
+objects.</p>
 <p>This method supports three prediction types:</p>
 <ul>
 <li>
@@ -359,27 +452,28 @@ distribution.</li>
 </ul>
 <p>Additionally, confidence intervals can be requested using the
 <code>interval = "confidence"</code> argument, which computes
-approximate <strong>normal-theory confidence intervals</strong> using
-the <strong>delta method</strong>.</p>
+approximate normal-theory confidence intervals using the delta
+method.</p>
 <div class="section level3">
 <h3 id="predicting-on-the-original-data">Predicting on the Original Data<a class="anchor" aria-label="anchor" href="#predicting-on-the-original-data"></a>
 </h3>
 <p>By default, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> uses the original dataset used for
 model fitting. You can obtain point estimates or confidence intervals
 for the fitted values.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Point predictions on the response scale</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
-<span><span class="co"># [1] 2.080966 1.789137 1.775451 2.061602 1.609635</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit30</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
+<span><span class="co"># [1] 2.082172 1.781189 1.767113 2.073192 1.596854</span></span>
 <span></span>
 <span><span class="co"># Confidence intervals for response predictions</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"response"</span>, interval <span class="op">=</span> <span class="st">"confidence"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit30</span>, type <span class="op">=</span> <span class="st">"response"</span>,</span>
+<span>        interval <span class="op">=</span> <span class="st">"confidence"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span></span>
 <span><span class="co">#        fit      lwr      upr</span></span>
-<span><span class="co"># 1 2.080966 1.379509 2.782423</span></span>
-<span><span class="co"># 2 1.789137 1.163118 2.415155</span></span>
-<span><span class="co"># 3 1.775451 1.152607 2.398296</span></span>
-<span><span class="co"># 4 2.061602 1.063355 3.059849</span></span>
-<span><span class="co"># 5 1.609635 1.023017 2.196254</span></span></code></pre></div>
+<span><span class="co"># 1 2.082172 1.380287 2.784056</span></span>
+<span><span class="co"># 2 1.781189 1.155751 2.406627</span></span>
+<span><span class="co"># 3 1.767113 1.144828 2.389398</span></span>
+<span><span class="co"># 4 2.073192 1.070310 3.076074</span></span>
+<span><span class="co"># 5 1.596854 1.010172 2.183536</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="predicting-on-new-data">Predicting on New Data<a class="anchor" aria-label="anchor" href="#predicting-on-new-data"></a>
@@ -387,36 +481,39 @@ for the fitted values.</p>
 <p>To make predictions on new data, provide a <code>data.frame</code> to
 the <code>newdata</code> argument. The function will internally align
 factor levels and construct the appropriate model matrix.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Define new observations</span></span>
 <span><span class="va">new_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  x1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>
 <span>  x2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.2</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.3</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Predictions on the link scale (linear predictor η)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">new_df</span>, type <span class="op">=</span> <span class="st">"link"</span>, interval <span class="op">=</span> <span class="st">"confidence"</span><span class="op">)</span></span>
+<span><span class="co"># Predictions on the link scale</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit30</span>, newdata <span class="op">=</span> <span class="va">new_df</span>,</span>
+<span>        type <span class="op">=</span> <span class="st">"link"</span>, interval <span class="op">=</span> <span class="st">"confidence"</span><span class="op">)</span></span>
 <span><span class="co">#          fit         lwr       upr</span></span>
-<span><span class="co"># 1  0.3694036  0.03853064 0.7002765</span></span>
-<span><span class="co"># 2  0.5302239  0.22314926 0.8372985</span></span>
-<span><span class="co"># 3 -0.1305992 -0.52875528 0.2675569</span></span>
-<span><span class="co"># 4 -0.1305992 -0.52875528 0.2675569</span></span>
+<span><span class="co"># 1  0.3774502  0.04395816 0.7109423</span></span>
+<span><span class="co"># 2  0.5436254  0.22971034 0.8575405</span></span>
+<span><span class="co"># 3 -0.1338631 -0.53334615 0.2656199</span></span>
+<span><span class="co"># 4 -0.1338631 -0.53334615 0.2656199</span></span>
 <span></span>
-<span><span class="co"># Predictions on the rate scale (exp(η))</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">new_df</span>, type <span class="op">=</span> <span class="st">"rate"</span>, interval <span class="op">=</span> <span class="st">"confidence"</span><span class="op">)</span></span>
+<span><span class="co"># Predictions on the rate scale</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit30</span>, newdata <span class="op">=</span> <span class="va">new_df</span>,</span>
+<span>        type <span class="op">=</span> <span class="st">"rate"</span>, interval <span class="op">=</span> <span class="st">"confidence"</span><span class="op">)</span></span>
 <span><span class="co">#         fit       lwr      upr</span></span>
-<span><span class="co"># 1 1.4468714 1.0392826 2.014310</span></span>
-<span><span class="co"># 2 1.6993127 1.2500071 2.310118</span></span>
-<span><span class="co"># 3 0.8775694 0.5893381 1.306768</span></span>
-<span><span class="co"># 4 0.8775694 0.5893381 1.306768</span></span>
+<span><span class="co"># 1 1.4585609 1.0449386 2.035909</span></span>
+<span><span class="co"># 2 1.7222394 1.2582355 2.357356</span></span>
+<span><span class="co"># 3 0.8747098 0.5866387 1.304239</span></span>
+<span><span class="co"># 4 0.8747098 0.5866387 1.304239</span></span>
 <span></span>
-<span><span class="co"># Predictions on the response scale (μ × exp(η))</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">new_df</span>, type <span class="op">=</span> <span class="st">"response"</span>, interval <span class="op">=</span> <span class="st">"confidence"</span><span class="op">)</span></span>
+<span><span class="co"># Predictions on the response scale</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit30</span>, newdata <span class="op">=</span> <span class="va">new_df</span>,</span>
+<span>        type <span class="op">=</span> <span class="st">"response"</span>, interval <span class="op">=</span> <span class="st">"confidence"</span><span class="op">)</span></span>
 <span><span class="co">#         fit       lwr      upr</span></span>
-<span><span class="co"># 1 1.3895811 0.8459619 1.933200</span></span>
-<span><span class="co"># 2 1.6320268 1.0407399 2.223314</span></span>
-<span><span class="co"># 3 0.8428212 0.4475684 1.238074</span></span>
-<span><span class="co"># 4 0.8428212 0.4475684 1.238074</span></span></code></pre></div>
+<span><span class="co"># 1 1.3718158 0.8265867 1.917045</span></span>
+<span><span class="co"># 2 1.6198125 1.0285821 2.211043</span></span>
+<span><span class="co"># 3 0.8226881 0.4228858 1.222490</span></span>
+<span><span class="co"># 4 0.8226881 0.4228858 1.222490</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="confidence-intervals">Confidence Intervals<a class="anchor" aria-label="anchor" href="#confidence-intervals"></a>
@@ -430,24 +527,78 @@ regression coefficients
 <li>On the <strong>response</strong> scale, the intervals additionally
 incorporate uncertainty in the mean magnitude parameter
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>)
-using the <strong>delta method</strong>:</li>
+using the delta method:</li>
 </ul>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SE</mtext><mo stretchy="false" form="prefix">[</mo><mi>μ</mi><mo>⋅</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>≈</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>⋅</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>⋅</mo><mtext mathvariant="normal">Var</mtext><mo stretchy="false" form="prefix">[</mo><mi>η</mi><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>⋅</mo><mtext mathvariant="normal">Var</mtext><mo stretchy="false" form="prefix">[</mo><mi>μ</mi><mo stretchy="false" form="postfix">]</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">
-\text{SE}[\mu \cdot \exp(\eta)] \approx \sqrt{(\mu \cdot \exp(\eta))^2 \cdot \text{Var}[\eta] + (\exp(\eta))^2 \cdot \text{Var}[\mu]}
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SE</mtext><mo stretchy="false" form="prefix">[</mo><mi>μ</mi><mo>⋅</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>≈</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>⋅</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>⋅</mo><mtext mathvariant="normal">Var</mtext><mo stretchy="false" form="prefix">[</mo><mi>η</mi><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>η</mi><mo stretchy="false" form="postfix">)</mo><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>⋅</mo><mtext mathvariant="normal">Var</mtext><mo stretchy="false" form="prefix">[</mo><mi>μ</mi><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mn>2</mn><mi>μ</mi><mo>⋅</mo><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>η</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mtext mathvariant="normal">Cov</mtext><mo stretchy="false" form="prefix">[</mo><mi>η</mi><mo>,</mo><mi>μ</mi><mo stretchy="false" form="postfix">]</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+\text{SE}[\mu \cdot \exp(\eta)] \approx
+\sqrt{
+(\mu \cdot \exp(\eta))^2 \cdot \text{Var}[\eta]
++
+(\exp(\eta))^2 \cdot \text{Var}[\mu]
++
+2 \mu \cdot \exp(2\eta) \cdot \text{Cov}[\eta, \mu]
+}
 </annotation></semantics></math></p>
-<p>This provides a more accurate reflection of total uncertainty when
+<p>This provides a more complete reflection of uncertainty when
 predicting expected values of the compound outcome.</p>
-<p>```</p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="estimated-marginal-means-with-emmeans">Estimated Marginal Means with <code>emmeans</code><a class="anchor" aria-label="anchor" href="#estimated-marginal-means-with-emmeans"></a>
+</h2>
+<p><code>cpn</code> objects work with the <code>emmeans</code> package,
+which summarizes and compares groups while holding numeric predictors at
+a reference value (by default, their mean).</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rvlenth.github.io/emmeans/" class="external-link">emmeans</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Expected outcome E[Y] in each group</span></span>
+<span><span class="va">emm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rvlenth.github.io/emmeans/reference/emmeans.html" class="external-link">emmeans</a></span><span class="op">(</span><span class="va">fit30</span>, <span class="op">~</span> <span class="va">x1</span>, type <span class="op">=</span> <span class="st">"response"</span>, mode <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span></span>
+<span><span class="va">emm</span></span>
+<span><span class="co">#  x1 response    SE  df asymp.LCL asymp.UCL</span></span>
+<span><span class="co">#  A     1.756 0.316 Inf     1.234       2.5</span></span>
+<span><span class="co">#  B     0.943 0.224 Inf     0.591       1.5</span></span>
+<span><span class="co"># </span></span>
+<span><span class="co"># Confidence level used: 0.95 </span></span>
+<span><span class="co"># Intervals are back-transformed from the log scale</span></span>
+<span></span>
+<span><span class="co"># Ratio between the groups</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="va">emm</span><span class="op">)</span></span>
+<span><span class="co">#  contrast ratio    SE  df null z.ratio p.value</span></span>
+<span><span class="co">#  A / B     1.86 0.432 Inf    1   2.681  0.0073</span></span>
+<span><span class="co"># </span></span>
+<span><span class="co"># Tests are performed on the log scale</span></span>
+<span></span>
+<span><span class="co"># Expected number of events (lambda) in each group</span></span>
+<span><span class="fu"><a href="https://rvlenth.github.io/emmeans/reference/emmeans.html" class="external-link">emmeans</a></span><span class="op">(</span><span class="va">fit30</span>, <span class="op">~</span> <span class="va">x1</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span></span>
+<span><span class="co">#  x1 response    SE  df asymp.LCL asymp.UCL</span></span>
+<span><span class="co">#  A      1.87 0.295 Inf      1.37      2.54</span></span>
+<span><span class="co">#  B      1.00 0.199 Inf      0.68      1.48</span></span>
+<span><span class="co"># </span></span>
+<span><span class="co"># Confidence level used: 0.95 </span></span>
+<span><span class="co"># Intervals are back-transformed from the log scale</span></span></code></pre></div>
+<p>With <code>mode = "mean"</code>, <code>emmeans</code> estimates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>Y</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>λ</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mathbb{E}[Y] = \lambda\mu</annotation></semantics></math>,
+and its standard errors include the uncertainty in <code>mu</code>. This
+requires a positive estimate of <code>mu</code>. Without
+<code>mode</code>, it estimates the event rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>.</p>
+<p>The point estimates agree with <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> at the same
+predictor values. The confidence limits differ slightly, because
+<code>emmeans</code> builds them on the log scale and
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> on the response scale.</p>
 </div>
 <div class="section level2">
 <h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
 </h2>
-<p>The <code>CPN</code> package enables effective modeling of
-semicontinuous data using the Compound Poisson-Normal model. It supports
-flexible model specification, S3 methods for diagnostics and inference,
-and prediction on new data. For more advanced use, refer to the function
-documentation or the package reference manual.</p>
+<p>The <code>CPN</code> package enables effective modeling of data with
+exact zeros and continuous non-zero values using the Compound
+Poisson-Normal model. It supports flexible model specification, S3
+methods for diagnostics and inference, and prediction on new data.</p>
+<p>When fitting the model, the truncation parameter <code>k_max</code>
+should be sufficiently large to ensure stable parameter estimates while
+avoiding unnecessary computational cost. For more advanced use, refer to
+the function documentation or the package reference manual.</p>
 </div>
 <div class="section level2 unnumbered">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

@@ -8,7 +8,7 @@ used by the emmeans package to interface with models of class `"cpn"`.
 
 ``` r
 # S3 method for class 'cpn'
-emm_basis(object, trms, xlev, grid, ...)
+emm_basis(object, trms, xlev, grid, ..., mode = c("rate", "mean"))
 ```
 
 ## Arguments
@@ -35,6 +35,12 @@ emm_basis(object, trms, xlev, grid, ...)
 - ...:
 
   Additional arguments (currently unused).
+
+- mode:
+
+  Quantity to estimate: `"rate"` (default) for the Poisson mean
+  \\\lambda\\, or `"mean"` for \\E\[Y\] = \mu \lambda\\, which requires
+  a positive `mu`.
 
 ## Value
 

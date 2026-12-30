@@ -68,7 +68,7 @@ remaining tail probability is negligible.
 
 ## Getting Started
 
-To use the function, load the package:
+To use the package, load it:
 
 ``` r
 
@@ -80,6 +80,14 @@ library(CPN)
 We’ll simulate a dataset that mimics typical CPN behavior. This includes
 both categorical and continuous predictors, and outcomes generated via a
 Poisson count of normally distributed values.
+
+The package function
+[`simulate_cpn_data()`](https://laszlopecze77.github.io/CPN/reference/simulate_cpn_data.md)
+uses these true values by default, so you can compare them with the
+estimates below:
+
+- $`\log \lambda = 0.5 - 0.3 \cdot [x_1 = B] + 0.7 \cdot x_2`$
+- $`\mu = 1`$ and $`\sigma = 2`$
 
 ``` r
 
@@ -97,18 +105,17 @@ head(data)
 
 ## Plot the simulated data
 
-Visualize the response y against predictor x2, colored by group x1.
+Visualize the response `y` in each group of `x1`.
 
 ``` r
 
-# Scatter plot of y vs x1
 stripchart(
   y ~ x1, data = data,
   vertical = TRUE, method = "jitter",
   pch = 19, cex = 0.6,
-  col = c("blue",  "red"),
+  col = c("blue", "red"),
   xlab = "x1", ylab = "y",
-  main = "Scatter Plot of y by x1"
+  main = "y by x1"
 )
 ```
 
@@ -127,37 +134,106 @@ fit <- cpn(y ~ x1 + x2, data = data)
 # estimates may be biased; refit with k_max = 100 and compare
 ```
 
-## Summary of Results
+## Choosing the Truncation Parameter (`k_max`)
 
-Get a summary of the fitted model, including coefficient estimates,
-standard errors, z-values, and p-values. The summary also includes
-estimates of the mu and sigma parameters (mean and SD of the normal
-component) and model fit statistics like AIC.
+The CPN likelihood involves an infinite summation over the possible
+values of the latent Poisson variable. Since evaluating an infinite sum
+is not computationally feasible, the calculation is approximated using a
+finite number of terms, controlled by `k_max`.
+
+The default value is `k_max = 10`. However, this may be insufficient for
+some datasets. A value that is too small can result in an inaccurate
+likelihood and potentially biased parameter estimates.
+
+Increasing `k_max` improves the approximation but also increases
+computational time, as more terms must be evaluated during model
+fitting. Therefore, the goal is to select a value large enough to obtain
+stable estimates without unnecessary computational cost.
+
+The package automatically warns when the default truncation limit may be
+insufficient. In such cases, we recommend refitting the model with
+larger values of `k_max` and comparing the parameter estimates:
 
 ``` r
 
-summary(fit)
+# Refit using larger truncation limits
+fit30 <- cpn(y ~ x1 + x2, data = data, k_max = 30)
+fit100 <- cpn(y ~ x1 + x2, data = data, k_max = 100)
+
+# Compare parameter estimates
+rbind(
+  k_max_10 = coef(fit),
+  k_max_30 = coef(fit30),
+  k_max_100 = coef(fit100)
+)
+#           (Intercept)        x1B        x2        mu    sigma
+# k_max_10    0.6374374 -0.6072163 0.5360677 0.9604040 1.706180
+# k_max_30    0.6544089 -0.6220968 0.5539173 0.9405269 1.695273
+# k_max_100   0.6544089 -0.6220968 0.5539173 0.9405269 1.695273
+```
+
+The estimates obtained with `k_max = 10` differ from those obtained with
+larger values, whereas the estimates for `k_max = 30` and `k_max = 100`
+are identical to the displayed precision. Thus, `k_max = 30` appears
+sufficient for this dataset.
+
+For the subsequent analyses, we use `fit30`, the model fitted with
+`k_max = 30`.
+
+**Recommendation:** When a warning is issued, increase `k_max` (e.g., to
+100) and compare the parameter estimates. Choose the smallest value that
+provides stable estimates, balancing numerical accuracy and
+computational efficiency.
+
+## Summary of Results
+
+Obtain a summary of the fitted model, including coefficient estimates,
+standard errors, z-values, and p-values. The summary also includes
+estimates of `mu` and `sigma` (mean and standard deviation of the normal
+component) and model fit statistics such as AIC.
+
+``` r
+
+summary(fit30)
 # Call:
-# cpn(formula = y ~ x1 + x2, data = data)
+# cpn(formula = y ~ x1 + x2, data = data, k_max = 30)
 # 
 # Deviance Residuals:
 #     Min      1Q  Median      3Q     Max 
-# -2.1857 -0.8537 -0.1440  0.5428  2.7565 
+# -2.2129 -0.8704 -0.1514  0.5503  2.9161 
 # 
 # Coefficients:
 #             Estimate Std.Error z.value      Pr.z    
-# (Intercept)  0.63744   0.15191  4.1962 2.715e-05 ***
-# x1B         -0.60722   0.22934 -2.6476  0.008106 ** 
-# x2           0.53607   0.10792  4.9675 6.782e-07 ***
+# (Intercept)  0.65441   0.15751  4.1547 3.257e-05 ***
+# x1B         -0.62210   0.23207 -2.6806  0.007349 ** 
+# x2           0.55392   0.11647  4.7560 1.975e-06 ***
 # ---
 # Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 # 
-# Estimated mu parameter: 0.9604
-# Estimated sigma parameter: 1.7062
+# Estimated mu parameter: 0.9405
+# Estimated sigma parameter: 1.6953
 # 
-# Null deviance: 112.30 on 99 degrees of freedom
-# Residual deviance: 98.29 on 95 degrees of freedom
-# AIC: 459.74
+# Null deviance: 112.95 on 99 degrees of freedom
+# Residual deviance: 100.90 on 95 degrees of freedom
+# AIC: 459.48
+```
+
+### Reading the output
+
+The coefficients act on the logarithm of the expected number of events,
+$`\lambda`$. Holding other predictors fixed, a one-unit increase in `x2`
+multiplies $`\lambda`$, and therefore $`\mathbb{E}[Y] = \lambda\mu`$, by
+`exp(coefficient)`. The `x1B` coefficient gives the same kind of ratio
+for group B compared with group A.
+
+`mu` is the average contribution of one event and `sigma` is its
+standard deviation. They are shared by all observations.
+
+``` r
+
+exp(coef(fit30, full = FALSE)[-1])
+#       x1B        x2 
+# 0.5368176 1.7400559
 ```
 
 ## Extracting Model Components
@@ -166,98 +242,118 @@ You can directly access key components of the fitted model object:
 
 ``` r
 
-fit$coefficients
+fit30$coefficients
 # (Intercept)         x1B          x2 
-#   0.6374374  -0.6072163   0.5360677
-fit$mu
-#       mu 
-# 0.960404
-fit$sigma
-#   sigma 
-# 1.70618
-fit$fitted_values[1:10]  # preview only
-#  [1] 2.0809657 1.7891367 1.7754515 2.0616020 1.6096353 2.2316713 0.4315307
-#  [8] 1.3542021 1.9414410 2.0396852
+#   0.6544089  -0.6220968   0.5539173
+fit30$mu
+#        mu 
+# 0.9405269
+fit30$sigma
+#    sigma 
+# 1.695273
+fit30$fitted_values[1:10]
+#  [1] 2.0821715 1.7811893 1.7671130 2.0731920 1.5968539 2.2501486 0.4119374
+#  [8] 1.3428909 1.9380821 2.0395060
 ```
 
-## Coefficients and Interpretation
+## Coefficients
 
-Use coef() to extract model coefficients. Setting full = FALSE shows
-only the linear predictor coefficients (excluding auxiliary parameters
-like mu and sigma).
+Use [`coef()`](https://rdrr.io/r/stats/coef.html) to extract model
+coefficients. Setting `full = FALSE` shows only the linear predictor
+coefficients, excluding auxiliary parameters such as `mu` and `sigma`.
 
 ``` r
 
-coef(fit)
+coef(fit30)
 # (Intercept)         x1B          x2          mu       sigma 
-#   0.6374374  -0.6072163   0.5360677   0.9604040   1.7061796
-coef(fit, full = FALSE)  # Includes only linear predictors
+#   0.6544089  -0.6220968   0.5539173   0.9405269   1.6952733
+coef(fit30, full = FALSE)
 # (Intercept)         x1B          x2 
-#   0.6374374  -0.6072163   0.5360677
+#   0.6544089  -0.6220968   0.5539173
 ```
 
 ## Diagnostics and Residuals
 
-Basic diagnostic plots and residuals help check model fit and detect
-issues like non-linearity or outliers.
+Basic diagnostic plots and residuals help assess model fit. Look for
+trends or unusually large values in the residual plot, and for marked
+departures from the line in the Q-Q plot. Because `y` has a point mass
+at zero, the zeros can form a visible band, and exact normality of the
+residuals should not be expected.
 
 ``` r
 
-plot(fit)
+plot(fit30)
 ```
 
 ![](CPN-vignette_files/figure-html/diagnostics-1.png)
 
 ``` r
 
-residuals(fit)[1:10]
-#  [1] -0.25261274 -1.93023318 -0.07225362  0.95829276  0.49272534 -0.03935493
-#  [7]  1.70465838  0.85678723 -0.11045099 -0.20645550
+plot(fit30, which = "qq")
+```
+
+![](CPN-vignette_files/figure-html/diagnostics-2.png)
+
+``` r
+
+residuals(fit30)[1:10]
+#  [1] -0.26855375 -1.94618638 -0.08230524  0.95717838  0.49583554 -0.02494426
+#  [7]  1.73497655  0.86281782 -0.12209258 -0.22100204
 ```
 
 ## Likelihood and Information Criteria
 
-These metrics are useful for comparing model fit.
+These metrics are useful for assessing and comparing model fit.
 [`logLik()`](https://rdrr.io/r/stats/logLik.html) gives the
 log-likelihood, [`AIC()`](https://rdrr.io/r/stats/AIC.html) the Akaike
-Information Criterion (lower is better), and
+Information Criterion (lower values indicate a better trade-off between
+fit and model complexity), and
 [`vcov()`](https://rdrr.io/r/stats/vcov.html) returns the
 variance-covariance matrix of the parameters.
 
 ``` r
 
-logLik(fit)
-# 'log Lik.' -224.8705 (df=5)
-AIC(fit)
-# [1] 459.741
-vcov(fit)
-#              (Intercept)           x1B            x2           mu        sigma
-# (Intercept)  0.023076413 -0.0183948698 -0.0025109549 -0.010223513 -0.007322165
-# x1B         -0.018394870  0.0525980308  0.0002861074  0.002778938 -0.001477897
-# x2          -0.002510955  0.0002861074  0.0116456673 -0.002750519 -0.001567103
-# mu          -0.010223513  0.0027789382 -0.0027505187  0.027457194  0.008130989
-# sigma       -0.007322165 -0.0014778974 -0.0015671034  0.008130989  0.033652981
+logLik(fit30)
+# 'log Lik.' -224.7377 (df=5)
+AIC(fit30)
+# [1] 459.4754
+vcov(fit30)
+#               (Intercept)           x1B            x2           mu
+# (Intercept)  0.0248092959 -0.0198264749 -0.0007513374 -0.012161340
+# x1B         -0.0198264749  0.0538578408 -0.0014290974  0.004636741
+# x2          -0.0007513374 -0.0014290974  0.0135644837 -0.004924574
+# mu          -0.0121613403  0.0046367407 -0.0049245739  0.029009798
+# sigma       -0.0084002667 -0.0006465473 -0.0025044009  0.009187914
+#                     sigma
+# (Intercept) -0.0084002667
+# x1B         -0.0006465473
+# x2          -0.0025044009
+# mu           0.0091879145
+# sigma        0.0339386620
 ```
 
 ## Type I Analysis of Deviance
 
-The function `anova(fit)` provides a sequential (Type I) analysis of
-deviance.  
-This examines the incremental contribution of each predictor to the
-model’s fit, based on the order in which they appear in the formula.
+The function `anova(fit30)` provides a sequential (Type I) analysis of
+deviance. This examines the incremental contribution of each predictor
+to the model fit, based on the order in which they appear in the
+formula.
 
 ``` r
 
-anova(fit)
-# Warning in cpn(current_formula, data = data, k_max = x$k_max): k_max = 10 may
-# be too small and estimates may be biased; refit with k_max = 100 and compare
+anova(fit30)
 #       Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
-#  Residuals                        97      112.3                  
-#         x1      1   6.7993        96     108.16  0.0091193     **
-#         x2      1   21.657        95     98.288 3.2607e-06    ***
+#  Residuals                        97     112.95                  
+#         x1      1   6.7994        96     108.97  0.0091188     **
+#         x2      1   21.922        95      100.9 2.8394e-06    ***
 # ---
 # Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
+
+`Deviance` is the likelihood ratio statistic, twice the gain in
+log-likelihood when a term is added. It is not the difference between
+successive `Resid. Dev` values, because `mu` and `sigma` are
+re-estimated in every model.
 
 ## Model Update and Comparison
 
@@ -266,21 +362,20 @@ models using the likelihood ratio test:
 
 ``` r
 
-fit2 <- update(fit, . ~ . - x2)
+fit2 <- update(fit30, . ~ . - x2)
 
-anova(fit, fit2)  # Likelihood ratio test
+anova(fit30, fit2)
 #    Model Resid. Df Resid. Dev     Df Deviance   Pr(>Chi) Signif
-#  Model 1        95     98.288                                  
-#  Model 2        96     108.16      1   21.657 3.2607e-06    ***
+#  Model 1        95      100.9                                  
+#  Model 2        96     108.97      1   21.922 2.8394e-06    ***
 # ---
 # Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
 ## Prediction
 
-Once you have fitted a Compound Poisson-Normal (CPN) regression model
-using the
-[`cpn()`](https://laszlopecze77.github.io/CPN/reference/cpn.md)
+Once you have fitted a Compound Poisson-Normal regression model using
+the [`cpn()`](https://laszlopecze77.github.io/CPN/reference/cpn.md)
 function, you can generate predictions on both the **original data** and
 **new observations** using the
 [`predict()`](https://rdrr.io/r/stats/predict.html) method for `cpn`
@@ -297,7 +392,7 @@ This method supports three prediction types:
 
 Additionally, confidence intervals can be requested using the
 `interval = "confidence"` argument, which computes approximate
-**normal-theory confidence intervals** using the **delta method**.
+normal-theory confidence intervals using the delta method.
 
 ### Predicting on the Original Data
 
@@ -308,17 +403,18 @@ or confidence intervals for the fitted values.
 ``` r
 
 # Point predictions on the response scale
-predict(fit, type = "response")[1:5]
-# [1] 2.080966 1.789137 1.775451 2.061602 1.609635
+predict(fit30, type = "response")[1:5]
+# [1] 2.082172 1.781189 1.767113 2.073192 1.596854
 
 # Confidence intervals for response predictions
-predict(fit, type = "response", interval = "confidence")[1:5, ]
+predict(fit30, type = "response",
+        interval = "confidence")[1:5, ]
 #        fit      lwr      upr
-# 1 2.080966 1.379509 2.782423
-# 2 1.789137 1.163118 2.415155
-# 3 1.775451 1.152607 2.398296
-# 4 2.061602 1.063355 3.059849
-# 5 1.609635 1.023017 2.196254
+# 1 2.082172 1.380287 2.784056
+# 2 1.781189 1.155751 2.406627
+# 3 1.767113 1.144828 2.389398
+# 4 2.073192 1.070310 3.076074
+# 5 1.596854 1.010172 2.183536
 ```
 
 ### Predicting on New Data
@@ -335,29 +431,32 @@ new_df <- data.frame(
   x2 = c(-0.5, -0.2, -0.3, -0.3)
 )
 
-# Predictions on the link scale (linear predictor η)
-predict(fit, newdata = new_df, type = "link", interval = "confidence")
+# Predictions on the link scale
+predict(fit30, newdata = new_df,
+        type = "link", interval = "confidence")
 #          fit         lwr       upr
-# 1  0.3694036  0.03853064 0.7002765
-# 2  0.5302239  0.22314926 0.8372985
-# 3 -0.1305992 -0.52875528 0.2675569
-# 4 -0.1305992 -0.52875528 0.2675569
+# 1  0.3774502  0.04395816 0.7109423
+# 2  0.5436254  0.22971034 0.8575405
+# 3 -0.1338631 -0.53334615 0.2656199
+# 4 -0.1338631 -0.53334615 0.2656199
 
-# Predictions on the rate scale (exp(η))
-predict(fit, newdata = new_df, type = "rate", interval = "confidence")
+# Predictions on the rate scale
+predict(fit30, newdata = new_df,
+        type = "rate", interval = "confidence")
 #         fit       lwr      upr
-# 1 1.4468714 1.0392826 2.014310
-# 2 1.6993127 1.2500071 2.310118
-# 3 0.8775694 0.5893381 1.306768
-# 4 0.8775694 0.5893381 1.306768
+# 1 1.4585609 1.0449386 2.035909
+# 2 1.7222394 1.2582355 2.357356
+# 3 0.8747098 0.5866387 1.304239
+# 4 0.8747098 0.5866387 1.304239
 
-# Predictions on the response scale (μ × exp(η))
-predict(fit, newdata = new_df, type = "response", interval = "confidence")
+# Predictions on the response scale
+predict(fit30, newdata = new_df,
+        type = "response", interval = "confidence")
 #         fit       lwr      upr
-# 1 1.3895811 0.8459619 1.933200
-# 2 1.6320268 1.0407399 2.223314
-# 3 0.8428212 0.4475684 1.238074
-# 4 0.8428212 0.4475684 1.238074
+# 1 1.3718158 0.8265867 1.917045
+# 2 1.6198125 1.0285821 2.211043
+# 3 0.8226881 0.4228858 1.222490
+# 4 0.8226881 0.4228858 1.222490
 ```
 
 ### Confidence Intervals
@@ -367,25 +466,83 @@ When `interval = "confidence"` is used:
 - On the **link** and **rate** scales, confidence intervals are based
   solely on the uncertainty in the regression coefficients ($`\beta`$).
 - On the **response** scale, the intervals additionally incorporate
-  uncertainty in the mean magnitude parameter ($`\mu`$) using the
-  **delta method**:
+  uncertainty in the mean magnitude parameter ($`\mu`$) using the delta
+  method:
 
 ``` math
-\text{SE}[\mu \cdot \exp(\eta)] \approx \sqrt{(\mu \cdot \exp(\eta))^2 \cdot \text{Var}[\eta] + (\exp(\eta))^2 \cdot \text{Var}[\mu]}
+\text{SE}[\mu \cdot \exp(\eta)] \approx
+\sqrt{
+(\mu \cdot \exp(\eta))^2 \cdot \text{Var}[\eta]
++
+(\exp(\eta))^2 \cdot \text{Var}[\mu]
++
+2 \mu \cdot \exp(2\eta) \cdot \text{Cov}[\eta, \mu]
+}
 ```
 
-This provides a more accurate reflection of total uncertainty when
-predicting expected values of the compound outcome.
+This provides a more complete reflection of uncertainty when predicting
+expected values of the compound outcome.
 
-\`\`\`
+## Estimated Marginal Means with `emmeans`
+
+`cpn` objects work with the `emmeans` package, which summarizes and
+compares groups while holding numeric predictors at a reference value
+(by default, their mean).
+
+``` r
+
+library(emmeans)
+
+# Expected outcome E[Y] in each group
+emm <- emmeans(fit30, ~ x1, type = "response", mode = "mean")
+emm
+#  x1 response    SE  df asymp.LCL asymp.UCL
+#  A     1.756 0.316 Inf     1.234       2.5
+#  B     0.943 0.224 Inf     0.591       1.5
+# 
+# Confidence level used: 0.95 
+# Intervals are back-transformed from the log scale
+
+# Ratio between the groups
+pairs(emm)
+#  contrast ratio    SE  df null z.ratio p.value
+#  A / B     1.86 0.432 Inf    1   2.681  0.0073
+# 
+# Tests are performed on the log scale
+
+# Expected number of events (lambda) in each group
+emmeans(fit30, ~ x1, type = "response")
+#  x1 response    SE  df asymp.LCL asymp.UCL
+#  A      1.87 0.295 Inf      1.37      2.54
+#  B      1.00 0.199 Inf      0.68      1.48
+# 
+# Confidence level used: 0.95 
+# Intervals are back-transformed from the log scale
+```
+
+With `mode = "mean"`, `emmeans` estimates
+$`\mathbb{E}[Y] = \lambda\mu`$, and its standard errors include the
+uncertainty in `mu`. This requires a positive estimate of `mu`. Without
+`mode`, it estimates the event rate $`\lambda`$.
+
+The point estimates agree with
+[`predict()`](https://rdrr.io/r/stats/predict.html) at the same
+predictor values. The confidence limits differ slightly, because
+`emmeans` builds them on the log scale and
+[`predict()`](https://rdrr.io/r/stats/predict.html) on the response
+scale.
 
 ## Conclusion
 
-The `CPN` package enables effective modeling of semicontinuous data
-using the Compound Poisson-Normal model. It supports flexible model
-specification, S3 methods for diagnostics and inference, and prediction
-on new data. For more advanced use, refer to the function documentation
-or the package reference manual.
+The `CPN` package enables effective modeling of data with exact zeros
+and continuous non-zero values using the Compound Poisson-Normal model.
+It supports flexible model specification, S3 methods for diagnostics and
+inference, and prediction on new data.
+
+When fitting the model, the truncation parameter `k_max` should be
+sufficiently large to ensure stable parameter estimates while avoiding
+unnecessary computational cost. For more advanced use, refer to the
+function documentation or the package reference manual.
 
 ## References
 
