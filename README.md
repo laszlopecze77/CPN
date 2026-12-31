@@ -1,5 +1,8 @@
 # CPN  <img src="man/figures/cpn_reg.svg" align="right" width="100" />
 
+[![R-CMD-check](https://github.com/laszlopecze77/CPN/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/laszlopecze77/CPN/actions/workflows/R-CMD-check.yaml)
+[![Codecov](https://codecov.io/gh/laszlopecze77/CPN/graph/badge.svg)](https://app.codecov.io/gh/laszlopecze77/CPN)
+
 ## Compound Poisson-Normal Regression
 
 The Compound Poisson-Normal model is used to model data that consist of a 
