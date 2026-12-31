@@ -24,13 +24,21 @@ jobs:
 
       - uses: r-lib/actions/setup-pandoc@v2
 
+      - name: Install JAGS
+        run: sudo apt-get update && sudo apt-get install -y jags
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-              extra-packages: any::covr, rjags@4-17
+          extra-packages: "any::covr, any::rcmdcheck, rjags@4-17"
           needs: check
+
+      - name: Install LaTeX
+        run: sudo apt-get install -y texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern
 
       - name: Check package
         uses: r-lib/actions/check-r-package@v2
+        with:
+          build_args: 'c("--no-manual", "--compact-vignettes=gs+qpdf")'
 
       - name: Generate test coverage
         run: |
