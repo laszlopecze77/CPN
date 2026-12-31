@@ -27,6 +27,9 @@ jobs:
       - name: Install JAGS
         run: sudo apt-get update && sudo apt-get install -y jags
 
+      - name: Install LaTeX
+        run: sudo apt-get install -y texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: "any::covr, any::rcmdcheck, rjags@4-17"
