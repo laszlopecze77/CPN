@@ -1,4 +1,6 @@
-\documentclass[article]{jss}
+\documentclass[article,nojss]{jss}
+%\VignetteIndexEntry{Compound Poisson-Normal Regression: methods article}
+%\VignetteEncoding{UTF-8}
 
 %% -- LaTeX packages and custom commands ---------------------------------------
 
@@ -17,7 +19,6 @@
 \SweaveOpts{engine=R, eps=FALSE, keep.source = TRUE}
 <<preliminaries, echo=FALSE, results=hide>>=
 options(prompt = "R> ", continue = "+  ", width = 70, useFancyQuotes = FALSE)
-library("MASS")
 @
 
 
