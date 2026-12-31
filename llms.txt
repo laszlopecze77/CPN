@@ -37,7 +37,7 @@ Development dependencies:
 
 - R version \>= 4.5.0
 - For windows machines, rtools45
-  (<https://cran.rstudio.com/bin/windows/Rtools/rtools45/rtools.html>)
+  (<https://CRAN.R-project.org/bin/windows/Rtools/rtools45/rtools.html>)
 - package`roxygen2` version 7.3.2 for the documentation.
 - package `Rdpack` for the citation within function documentation.
 - package `devtools` to ease the development.
