@@ -32,6 +32,9 @@ jobs:
           extra-packages: "any::covr, any::rcmdcheck, rjags@4-17"
           needs: check
 
+      - name: Install LaTeX
+        run: sudo apt-get install -y texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern
+
       - name: Check package
         uses: r-lib/actions/check-r-package@v2
 
