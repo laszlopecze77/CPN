@@ -10,8 +10,8 @@
 #'   Default is 20,000.
 #' @param burn_in Integer. Number of MCMC burn-in iterations. Default is 5,000.
 #' @param n_chains Integer. Number of MCMC chains. Default is 1.
-#' @param k_max Numeric scalar or NULL. Maximum truncation value for the Poisson
-#'   counts. Must be between 10 and 100. Default is 10.
+#' @param k_max Deprecated and ignored. It is kept so that older code still
+#'   runs, and will be removed in a future release.
 #' @param priors A named list specifying prior distributions as JAGS model
 #'   strings. Defaults are:
 #'   \itemize{
@@ -36,8 +36,14 @@
 #' normal with mean \(\eqn{\mu} X\) and variance \(\eqn{\sigma}^2 X\) (with a
 #' large variance if \(X=0\)).
 #'
-#' The parameter \code{k_max} truncates the Poisson rate at a maximum value to
-#' avoid numerical issues in JAGS.
+#' The counts are sampled by JAGS, so no truncation of the Poisson
+#' distribution is needed. Starting values are based on the moments of
+#' \code{y}. Check convergence, for example with several chains and
+#' \code{coda::gelman.diag}.
+#'
+#' A warning is given if \code{mu} has an effective sample size below 100, or,
+#' with several chains, an R-hat above 1.1. This is common when the Poisson
+#' mean is large.
 #'
 #' Only models with an intercept or a single binary factor are supported.
 #'
@@ -54,7 +60,7 @@ bcpn <- function(formula,
                  n_iter = 20000,
                  burn_in = 5000,
                  n_chains = 1,
-                 k_max = 10,
+                 k_max = NULL,
                  priors = list(
                    beta_0 = "dnorm(0, 0.000001)",
                    beta_1 = "dnorm(0, 0.00001)",
@@ -62,18 +68,13 @@ bcpn <- function(formula,
                    sigma = "dgamma(0.01, 0.01)"
                  )) {
 
-  null_or_numeric_1l <- function(x) {
-    is.null(x) || (is.numeric(x) && length(x) == 1L)
-  }
-
   stopifnot(
     inherits(formula, "formula"),
-    is.data.frame(data),
-    null_or_numeric_1l(k_max)
+    is.data.frame(data)
   )
 
-  if (k_max < 10 || k_max > 100) {
-    stop("k_max should be between 10 and 100")
+  if (!is.null(k_max)) {
+    warning("k_max is deprecated in bcpn() and is ignored")
   }
 
   formula <- stats::as.formula(formula, env = parent.frame())
@@ -81,6 +82,18 @@ bcpn <- function(formula,
   y <- stats::model.response(mf)
 
   terms_rhs <- attr(terms(formula), "term.labels")
+
+  # Starting values. E[Y]^2 / Var(Y) is close to lambda when sigma is small
+  # relative to mu. Starting far from this makes the chains mix very slowly
+  lambda0 <- max(mean(y)^2 / stats::var(y), 0.5)
+  start_values <- function() {
+    lambda <- lambda0 * stats::runif(1, 0.7, 1.4)
+    mu <- mean(y) / lambda
+    X <- if (mu != 0) pmax(1, round(y / mu)) else rep(1, length(y)) # nolint
+    sigma <- sqrt(max(stats::var(y) / lambda - mu^2,
+                      0.1 * stats::var(y) / lambda))
+    list(beta_0 = log(lambda), mu = mu, sigma = sigma, X = as.vector(X))
+  }
 
   if (length(terms_rhs) == 0) {
     ## Intercept-only model
@@ -96,16 +109,15 @@ bcpn <- function(formula,
       Expected <- mu * lambda
 
       for (i in 1:N) {
-        X[i] ~ dpois(censored_lambda[i])
-        censored_lambda[i] <- min(lambda, k_max)
+        X[i] ~ dpois(lambda)
         tau_Y[i] <- ifelse(X[i] > 0, tau / X[i], 1e10)
         y[i] ~ dnorm(mu * X[i], tau_Y[i])
       }
     }
     ", priors$beta_0, priors$mu, priors$sigma)
 
-    data_list <- list(N = N, y = y, k_max = k_max)
-    inits <- function() list(beta_0 = 0, mu = mean(y), sigma = 1)
+    data_list <- list(N = N, y = y)
+    inits <- start_values
     monitor_params <- c("mu", "sigma", "Expected")
 
   } else if (length(terms_rhs) == 1) {
@@ -136,8 +148,7 @@ bcpn <- function(formula,
       Diff <- Expected[2] - Expected[1]
 
       for (i in 1:N) {
-        X[i] ~ dpois(censored_lambda[i])
-        censored_lambda[i] <- min(lambda[i], k_max)
+        X[i] ~ dpois(lambda[i])
         log(lambda[i]) <- beta_0 + beta_1[trt[i]]
         tau_Y[i] <- ifelse(X[i] > 0, tau / X[i], 1e10)
         y[i] ~ dnorm(mu * X[i], tau_Y[i])
@@ -148,17 +159,9 @@ bcpn <- function(formula,
     data_list <- list(
       N = N,
       y = y,
-      trt = as.numeric(trt),
-      k_max = k_max
+      trt = as.numeric(trt)
     )
-    inits <- function() {
-      list(
-        beta_0 = 0,
-        beta_1 = c(0, 0),
-        mu = mean(y),
-        sigma = 1
-      )
-    }
+    inits <- function() c(start_values(), list(beta_1 = c(0, 0)))
 
     monitor_params <- c("mu", "sigma", "Expected", "Diff")
 
@@ -178,6 +181,27 @@ bcpn <- function(formula,
 
   samples <- rjags::coda.samples(model, variable.names = monitor_params,
                                  n.iter = n_iter)
+  # mu and lambda can be weakly identified, even when the means are not
+  mat <- as.matrix(samples)
+  ess <- coda::effectiveSize(samples[, "mu"])
+  rhat <- if (n_chains > 1) {
+    coda::gelman.diag(samples[, "mu"])$psrf[1, 1]
+  } else {
+    NA
+  }
+  if (isTRUE(ess < 100) || isTRUE(rhat > 1.1)) {
+    expected <- mat[, grep("^Expected", colnames(mat))[1]]
+    lambda <- stats::median(expected / mat[, "mu"])
+    advice <- if (isTRUE(lambda > 5)) {
+      paste("If only the means matter, consider a normal model",
+            "(with unequal variances for two groups)")
+    } else {
+      "Try more iterations"
+    }
+    warning("mu and lambda are poorly estimated (effective sample size of mu ",
+            round(ess), ", lambda about ", round(lambda), "). ", advice)
+  }
+
   class(samples) <- c("bcpn", class(samples))
   samples
 }
