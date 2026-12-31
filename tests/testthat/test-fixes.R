@@ -49,7 +49,9 @@ test_that("a small k_max gives a warning", {
 test_that("bcpn handles missing values and has its own plot method", {
   d2 <- d
   d2$y[2] <- NA
-  fit <- bcpn(y ~ x1, data = d2, n_iter = 200, burn_in = 100)
+  fit <- suppressWarnings(
+    bcpn(y ~ x1, data = d2, n_iter = 200, burn_in = 100)
+  )
   expect_s3_class(fit, "bcpn")
   expect_s3_class(fit, "mcmc.list")
   grDevices::pdf(NULL)
@@ -74,4 +76,34 @@ test_that("a biased fit with the default k_max gives a warning", {
   k <- stats::rpois(500, 10)
   dat <- data.frame(y = stats::rnorm(500, k, sqrt(k)))
   expect_warning(cpn(y ~ 1, data = dat), "k_max")
+})
+
+test_that("bcpn does not truncate large Poisson means", {
+  set.seed(4)
+  k <- stats::rpois(300, 30)
+  dat <- data.frame(y = stats::rnorm(300, k, 0.5 * sqrt(k)))
+  fit <- suppressWarnings(
+    bcpn(y ~ 1, data = dat, n_iter = 1000, burn_in = 1000)
+  )
+  expected <- as.matrix(fit)[, "Expected"]
+  expect_equal(stats::median(expected), mean(dat$y), tolerance = 0.05)
+})
+
+test_that("bcpn warns that k_max is deprecated", {
+  suppressWarnings(expect_warning(
+    bcpn(y ~ 1, data = d, n_iter = 100, burn_in = 100, k_max = 10),
+    "deprecated"
+  ))
+})
+
+test_that("bcpn warns only when mu is poorly estimated", {
+  sim <- function(lambda) {
+    set.seed(1)
+    k <- stats::rpois(300, lambda)
+    data.frame(y = stats::rnorm(300, k, 0.5 * sqrt(k)))
+  }
+  expect_warning(bcpn(y ~ 1, data = sim(30), n_iter = 5000), "normal model")
+  expect_no_warning(bcpn(y ~ 1, data = sim(2), n_iter = 10000))
+  expect_warning(bcpn(y ~ 1, data = sim(30), n_iter = 5000, n_chains = 3),
+                 "poorly estimated")
 })

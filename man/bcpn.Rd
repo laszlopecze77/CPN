@@ -10,7 +10,7 @@ bcpn(
   n_iter = 20000,
   burn_in = 5000,
   n_chains = 1,
-  k_max = 10,
+  k_max = NULL,
   priors = list(beta_0 = "dnorm(0, 0.000001)", beta_1 = "dnorm(0, 0.00001)", mu =
     "dnorm(0, 0.000000001)", sigma = "dgamma(0.01, 0.01)")
 )
@@ -28,8 +28,8 @@ Default is 20,000.}
 
 \item{n_chains}{Integer. Number of MCMC chains. Default is 1.}
 
-\item{k_max}{Numeric scalar or NULL. Maximum truncation value for the Poisson
-counts. Must be between 10 and 100. Default is 10.}
+\item{k_max}{Deprecated and ignored. It is kept so that older code still
+runs, and will be removed in a future release.}
 
 \item{priors}{A named list specifying prior distributions as JAGS model
 strings. Defaults are:
@@ -60,8 +60,14 @@ log-linear model for its rate parameter, and the observations \(y\) are
 normal with mean \(\eqn{\mu} X\) and variance \(\eqn{\sigma}^2 X\) (with a
 large variance if \(X=0\)).
 
-The parameter \code{k_max} truncates the Poisson rate at a maximum value to
-avoid numerical issues in JAGS.
+The counts are sampled by JAGS, so no truncation of the Poisson
+distribution is needed. Starting values are based on the moments of
+\code{y}. Check convergence, for example with several chains and
+\code{coda::gelman.diag}.
+
+A warning is given if \code{mu} has an effective sample size below 100, or,
+with several chains, an R-hat above 1.1. This is common when the Poisson
+mean is large.
 
 Only models with an intercept or a single binary factor are supported.
 }
