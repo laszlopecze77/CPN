@@ -50,7 +50,7 @@ Supports intercept-only or single binary factor models.</p>
 <span>  n_iter <span class="op">=</span> <span class="fl">20000</span>,</span>
 <span>  burn_in <span class="op">=</span> <span class="fl">5000</span>,</span>
 <span>  n_chains <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  k_max <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  k_max <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  priors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>beta_0 <span class="op">=</span> <span class="st">"dnorm(0, 0.000001)"</span>, beta_1 <span class="op">=</span> <span class="st">"dnorm(0, 0.00001)"</span>, mu <span class="op">=</span></span>
 <span>    <span class="st">"dnorm(0, 0.000000001)"</span>, sigma <span class="op">=</span> <span class="st">"dgamma(0.01, 0.01)"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -83,8 +83,8 @@ Default is 20,000.</p></dd>
 
 
 <dt id="arg-k-max">k_max<a class="anchor" aria-label="anchor" href="#arg-k-max"></a></dt>
-<dd><p>Numeric scalar or NULL. Maximum truncation value for the Poisson
-counts. Must be between 10 and 100. Default is 10.</p></dd>
+<dd><p>Deprecated and ignored. It is kept so that older code still
+runs, and will be removed in a future release.</p></dd>
 
 
 <dt id="arg-priors">priors<a class="anchor" aria-label="anchor" href="#arg-priors"></a></dt>
@@ -113,8 +113,13 @@ distribution where the count variable \(X\) is Poisson-distributed with a
 log-linear model for its rate parameter, and the observations \(y\) are
 normal with mean \(\(\mu\) X\) and variance \(\(\sigma\)^2 X\) (with a
 large variance if \(X=0\)).</p>
-<p>The parameter <code>k_max</code> truncates the Poisson rate at a maximum value to
-avoid numerical issues in JAGS.</p>
+<p>The counts are sampled by JAGS, so no truncation of the Poisson
+distribution is needed. Starting values are based on the moments of
+<code>y</code>. Check convergence, for example with several chains and
+<code><a href="https://rdrr.io/pkg/coda/man/gelman.diag.html" class="external-link">coda::gelman.diag</a></code>.</p>
+<p>A warning is given if <code>mu</code> has an effective sample size below 100, or,
+with several chains, an R-hat above 1.1. This is common when the Poisson
+mean is large.</p>
 <p>Only models with an intercept or a single binary factor are supported.</p>
     </div>
 
@@ -128,7 +133,7 @@ avoid numerical issues in JAGS.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Graph information:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Observed stochastic nodes: 100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Unobserved stochastic nodes: 105</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Total graph size: 725</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Total graph size: 722</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Initializing model</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -143,20 +148,20 @@ avoid numerical issues in JAGS.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    plus standard error of the mean:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               Mean     SD Naive SE Time-series SE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Diff        -1.286 0.5108 0.003612       0.006318</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[1]  2.845 0.4932 0.003488       0.004346</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[2]  1.558 0.3457 0.002444       0.003588</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu           1.837 0.2892 0.002045       0.004092</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sigma        2.527 0.2932 0.002073       0.004303</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Diff        -1.283 0.5017 0.003548       0.006391</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[1]  2.844 0.4861 0.003437       0.004242</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[2]  1.561 0.3461 0.002447       0.003658</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu           1.833 0.2881 0.002037       0.004225</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sigma        2.511 0.2940 0.002079       0.004347</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2. Quantiles for each variable:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                2.5%    25%    50%     75%   97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Diff        -2.3370 -1.611 -1.266 -0.9455 -0.3123</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[1]  1.9584  2.504  2.812  3.1545  3.8889</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[2]  0.9614  1.315  1.532  1.7733  2.3076</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu           1.3044  1.637  1.824  2.0215  2.4454</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sigma        2.0102  2.321  2.506  2.7109  3.1609</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Diff        -2.3057 -1.610 -1.272 -0.9455 -0.3225</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[1]  1.9620  2.504  2.819  3.1531  3.8596</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[2]  0.9662  1.314  1.536  1.7740  2.3058</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu           1.2975  1.634  1.821  2.0194  2.4262</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sigma        1.9933  2.308  2.489  2.6925  3.1426</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

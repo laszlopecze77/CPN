@@ -12,7 +12,7 @@ bcpn(
   n_iter = 20000,
   burn_in = 5000,
   n_chains = 1,
-  k_max = 10,
+  k_max = NULL,
   priors = list(beta_0 = "dnorm(0, 0.000001)", beta_1 = "dnorm(0, 0.00001)", mu =
     "dnorm(0, 0.000000001)", sigma = "dgamma(0.01, 0.01)")
 )
@@ -44,8 +44,8 @@ bcpn(
 
 - k_max:
 
-  Numeric scalar or NULL. Maximum truncation value for the Poisson
-  counts. Must be between 10 and 100. Default is 10.
+  Deprecated and ignored. It is kept so that older code still runs, and
+  will be removed in a future release.
 
 - priors:
 
@@ -74,8 +74,14 @@ a log-linear model for its rate parameter, and the observations \\y\\
 are normal with mean \\\\\mu\\ X\\ and variance \\\\\sigma\\^2 X\\ (with
 a large variance if \\X=0\\).
 
-The parameter `k_max` truncates the Poisson rate at a maximum value to
-avoid numerical issues in JAGS.
+The counts are sampled by JAGS, so no truncation of the Poisson
+distribution is needed. Starting values are based on the moments of `y`.
+Check convergence, for example with several chains and
+[`coda::gelman.diag`](https://rdrr.io/pkg/coda/man/gelman.diag.html).
+
+A warning is given if `mu` has an effective sample size below 100, or,
+with several chains, an R-hat above 1.1. This is common when the Poisson
+mean is large.
 
 Only models with an intercept or a single binary factor are supported.
 
@@ -90,7 +96,7 @@ fit <- bcpn(y ~ x1, data = testdata, n_iter = 20000)
 #> Graph information:
 #>    Observed stochastic nodes: 100
 #>    Unobserved stochastic nodes: 105
-#>    Total graph size: 725
+#>    Total graph size: 722
 #> 
 #> Initializing model
 #> 
@@ -105,19 +111,19 @@ summary(fit)
 #>    plus standard error of the mean:
 #> 
 #>               Mean     SD Naive SE Time-series SE
-#> Diff        -1.286 0.5108 0.003612       0.006318
-#> Expected[1]  2.845 0.4932 0.003488       0.004346
-#> Expected[2]  1.558 0.3457 0.002444       0.003588
-#> mu           1.837 0.2892 0.002045       0.004092
-#> sigma        2.527 0.2932 0.002073       0.004303
+#> Diff        -1.283 0.5017 0.003548       0.006391
+#> Expected[1]  2.844 0.4861 0.003437       0.004242
+#> Expected[2]  1.561 0.3461 0.002447       0.003658
+#> mu           1.833 0.2881 0.002037       0.004225
+#> sigma        2.511 0.2940 0.002079       0.004347
 #> 
 #> 2. Quantiles for each variable:
 #> 
 #>                2.5%    25%    50%     75%   97.5%
-#> Diff        -2.3370 -1.611 -1.266 -0.9455 -0.3123
-#> Expected[1]  1.9584  2.504  2.812  3.1545  3.8889
-#> Expected[2]  0.9614  1.315  1.532  1.7733  2.3076
-#> mu           1.3044  1.637  1.824  2.0215  2.4454
-#> sigma        2.0102  2.321  2.506  2.7109  3.1609
+#> Diff        -2.3057 -1.610 -1.272 -0.9455 -0.3225
+#> Expected[1]  1.9620  2.504  2.819  3.1531  3.8596
+#> Expected[2]  0.9662  1.314  1.536  1.7740  2.3058
+#> mu           1.2975  1.634  1.821  2.0194  2.4262
+#> sigma        1.9933  2.308  2.489  2.6925  3.1426
 #> 
 ```
