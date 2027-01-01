@@ -42,7 +42,9 @@ strings. Defaults are:
 \code{"dnorm(0, 0.000000001)"})
 \item \code{sigma}: prior for normal sd (default:
 \code{"dgamma(0.01, 0.01)"})
-}}
+}
+The priors for \code{mu} and \code{sigma} apply to \code{y / sd(y)},
+not to \code{y} in its original units.}
 }
 \value{
 An \code{mcmc.list} object from the \code{coda} package containing
@@ -59,6 +61,9 @@ distribution where the count variable \(X\) is Poisson-distributed with a
 log-linear model for its rate parameter, and the observations \(y\) are
 normal with mean \(\eqn{\mu} X\) and variance \(\eqn{\sigma}^2 X\) (with a
 large variance if \(X=0\)).
+
+The model is fitted to \code{y / sd(y)} and the samples are converted back,
+so the results do not depend on the units of \code{y}.
 
 The counts are sampled by JAGS, so no truncation of the Poisson
 distribution is needed. Starting values are based on the moments of

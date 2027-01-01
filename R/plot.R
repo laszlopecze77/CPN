@@ -28,7 +28,6 @@
 
 plot.cpn <- function(x, which = c("residuals", "qq"), ...) {
   which <- match.arg(which)
-  graphics::par(mfrow = c(1, 1))
   if (which == "residuals") {
     plot(x$fitted_values, x$deviance_residuals,
          xlab = "Fitted values",

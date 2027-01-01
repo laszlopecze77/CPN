@@ -34,11 +34,14 @@ Computes an analysis of deviance table for objects of class \code{cpn}, either:
 }
 \details{
 When a single model is supplied, this function refits the model with terms
-added sequentially and reports the change in residual deviance.
+added sequentially and reports the change in residual deviance. Every refit
+uses the observations of the full model, so rows with missing values in any
+of its variables are left out throughout.
 
 When multiple models are supplied, they are assumed to be nested and ordered
 by increasing complexity (based on residual degrees of freedom). The function
-then compares their deviances using chi-squared tests.
+then compares their deviances using chi-squared tests. All models must have
+been fitted to the same observations, otherwise an error is raised.
 }
 \examples{
 # Simulated data

@@ -54,7 +54,8 @@ the standard errors of both the linear predictor and the estimated \code{mu}
 parameter are combined using the delta method.
 
 Factor levels in \code{newdata} are aligned to match those used in the
-original model fit.
+original model fit, and unknown levels are an error. There is one prediction
+per row of \code{newdata}; rows with missing predictors give \code{NA}.
 }
 \examples{
 set.seed(123)

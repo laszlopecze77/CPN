@@ -32,7 +32,8 @@
 #' parameter are combined using the delta method.
 #'
 #' Factor levels in \code{newdata} are aligned to match those used in the
-#' original model fit.
+#' original model fit, and unknown levels are an error. There is one prediction
+#' per row of \code{newdata}; rows with missing predictors give \code{NA}.
 #'
 #' @seealso \code{\link{cpn}}, \code{\link{vcov}}, \code{\link{model.matrix}},
 #'   \code{\link{predict}}
@@ -55,24 +56,9 @@ predict.cpn <- function(object,
   interval <- match.arg(interval)
   terms_noy <- delete.response(object$terms)
 
-  # Create model matrix
-  if (is.null(newdata)) {
-    X <- model.matrix(terms_noy, data = object$model,      # nolint
-                      contrasts.arg = attr(object$model, "contrasts"))
-  } else {
-    for (v in names(object$model)) {
-      if (is.factor(object$model[[v]]) && v %in% names(newdata)) {
-        newdata[[v]] <- factor(newdata[[v]], levels = levels(object$model[[v]]))
-      }
-    }
-    mf <- model.frame(terms_noy, data = newdata,
-                      xlev = .getXlevels(object$terms, object$model))
-    X <- model.matrix(terms_noy, data = mf,                # nolint
-                      contrasts.arg = attr(object$model, "contrasts"))
-  }
-
-  offset <- stats::model.offset(if (is.null(newdata)) object$model else mf)
-  if (is.null(offset)) offset <- 0
+  design <- predict_design(object, terms_noy, newdata)
+  X <- design$X # nolint
+  offset <- design$offset
 
   beta_hat <- object$coefficients
   eta <- as.vector(X %*% beta_hat) + offset
@@ -113,4 +99,35 @@ predict.cpn <- function(object,
   upr <- fit + z * se_fit
 
   data.frame(fit = fit, lwr = lwr, upr = upr)
+}
+
+# Internal: design matrix and offset for predict.cpn(). Rows of newdata with
+# missing values are kept, so that predictions stay aligned with the input
+predict_design <- function(object, terms_noy, newdata) {
+  if (is.null(newdata)) {
+    mf <- object$model
+  } else {
+    for (v in intersect(names(object$model), names(newdata))) {
+      if (is.factor(object$model[[v]])) {
+        known <- levels(object$model[[v]])
+        values <- as.character(newdata[[v]])
+        unknown <- setdiff(values[!is.na(values)], known)
+        if (length(unknown) > 0) {
+          stop("Unknown level(s) of factor ", v, " in newdata: ",
+               paste(unknown, collapse = ", "))
+        }
+        newdata[[v]] <- factor(values, levels = known,
+                               ordered = is.ordered(object$model[[v]]))
+      }
+    }
+    mf <- stats::model.frame(
+      terms_noy, data = newdata, na.action = stats::na.pass,
+      xlev = stats::.getXlevels(object$terms, object$model)
+    )
+  }
+  X <- stats::model.matrix(terms_noy, data = mf, # nolint
+                           contrasts.arg = attr(object$model, "contrasts"))
+  offset <- stats::model.offset(mf)
+  if (is.null(offset)) offset <- 0
+  list(X = X, offset = offset)
 }

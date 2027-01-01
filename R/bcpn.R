@@ -24,6 +24,8 @@
 #'     \item \code{sigma}: prior for normal sd (default:
 #'           \code{"dgamma(0.01, 0.01)"})
 #'   }
+#'   The priors for \code{mu} and \code{sigma} apply to \code{y / sd(y)},
+#'   not to \code{y} in its original units.
 #'
 #' @return An \code{mcmc.list} object from the \code{coda} package containing
 #'   posterior samples for monitored parameters (including \code{mu},
@@ -35,6 +37,9 @@
 #' log-linear model for its rate parameter, and the observations \(y\) are
 #' normal with mean \(\eqn{\mu} X\) and variance \(\eqn{\sigma}^2 X\) (with a
 #' large variance if \(X=0\)).
+#'
+#' The model is fitted to \code{y / sd(y)} and the samples are converted back,
+#' so the results do not depend on the units of \code{y}.
 #'
 #' The counts are sampled by JAGS, so no truncation of the Poisson
 #' distribution is needed. Starting values are based on the moments of
@@ -82,6 +87,12 @@ bcpn <- function(formula,
   y <- stats::model.response(mf)
 
   terms_rhs <- attr(terms(formula), "term.labels")
+
+  # Fit y / s, so that the result does not depend on the units of y. The point
+  # mass at zero and the priors for mu and sigma are defined on this scale
+  s <- stats::sd(y, na.rm = TRUE)
+  if (!is.finite(s) || s == 0) stop("y must not be constant")
+  y <- y / s
 
   # Starting values. E[Y]^2 / Var(Y) is close to lambda when sigma is small
   # relative to mu. Starting far from this makes the chains mix very slowly
@@ -181,6 +192,26 @@ bcpn <- function(formula,
 
   samples <- rjags::coda.samples(model, variable.names = monitor_params,
                                  n.iter = n_iter)
+  samples <- rescale_samples(samples, s)
+
+  check_mixing(samples, n_chains)
+
+  class(samples) <- c("bcpn", class(samples))
+  samples
+}
+
+
+# Internal: convert samples from the y / sd(y) scale back to the units of y
+rescale_samples <- function(samples, s) {
+  for (i in seq_along(samples)) {
+    scaled <- grep("^(mu|sigma|Diff|Expected)(\\[|$)", colnames(samples[[i]]))
+    samples[[i]][, scaled] <- samples[[i]][, scaled] * s
+  }
+  samples
+}
+
+# Internal: warn if the chains mix poorly
+check_mixing <- function(samples, n_chains) {
   # mu and lambda can be weakly identified, even when the means are not
   mat <- as.matrix(samples)
   ess <- coda::effectiveSize(samples[, "mu"])
@@ -201,11 +232,7 @@ bcpn <- function(formula,
     warning("mu and lambda are poorly estimated (effective sample size of mu ",
             round(ess), ", lambda about ", round(lambda), "). ", advice)
   }
-
-  class(samples) <- c("bcpn", class(samples))
-  samples
 }
-
 
 #' Plot Posterior Distributions of Expected Means from bCPN Model
 #'

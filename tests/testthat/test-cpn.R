@@ -51,7 +51,7 @@ test_that("cpn checks k_max", {
   expect_no_error(cpn(y ~ x, k_max = 100))
 })
 
-test_that("cpn fetches formula terms from the environment when data is missing", {
+test_that("cpn takes formula terms from the environment without data", {
   expect_no_error(cpn(y ~ x, mu_init = 1))
   expect_error(cpn(y ~ x2, mu_init = 1))
 })
