@@ -62,10 +62,23 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Install the current development version from GitHub with:</p>
+<p>CPN requires <a href="https://mcmc-jags.sourceforge.io/" class="external-link">JAGS</a> (Just Another Gibbs Sampler), a separate program that is not installed automatically with R packages.</p>
+<p><strong>1. Install JAGS 5</strong></p>
+<ul>
+<li>
+<strong>Windows and macOS:</strong> download the installer from <a href="https://sourceforge.net/projects/mcmc-jags/files/JAGS/5.x/" class="external-link">SourceForge</a>.</li>
+<li>
+<strong>Linux:</strong> use your package manager or build from source. Check the version, as some distributions still provide JAGS 4.</li>
+</ul>
+<p><strong>2. Install the development version of CPN from GitHub</strong></p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="st"><a href="https://remotes.r-lib.org" class="external-link">"remotes"</a></span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"laszlopecze77/CPN"</span><span class="op">)</span></span></code></pre></div>
+<p><strong>3. Check the setup</strong></p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mcmc-jags.sourceforge.io" class="external-link">rjags</a></span><span class="op">)</span>  <span class="co"># should report "Linked to JAGS 5.x.x"</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://laszlopecze77.github.io/CPN/">CPN</a></span><span class="op">)</span></span></code></pre></div>
+<p>If you see <code>Failed to locate any version of JAGS</code>, install JAGS and restart R.</p>
 </div>
 <div class="section level2">
 <h2 id="getting-started">Getting Started<a class="anchor" aria-label="anchor" href="#getting-started"></a>
@@ -84,12 +97,17 @@
 <p>Development dependencies:</p>
 <ul>
 <li>R version &gt;= 4.5.0</li>
-<li>For windows machines, rtools45 (<a href="https://CRAN.R-project.org/bin/windows/Rtools/rtools45/rtools.html" class="external-link uri">https://CRAN.R-project.org/bin/windows/Rtools/rtools45/rtools.html</a>)</li>
-<li>package<code>roxygen2</code> version 7.3.2 for the documentation.</li>
-<li>package <code>Rdpack</code> for the citation within function documentation.</li>
-<li>package <code>devtools</code> to ease the development.</li>
-<li>package <code>rmarkdown</code> for the vignettes.</li>
-<li>package <code>sessioninfo</code> version 1.2.2 if running under windows. See current issue <a href="https://github.com/r-lib/sessioninfo/issues/112" class="external-link uri">https://github.com/r-lib/sessioninfo/issues/112</a>.</li>
+<li>JAGS 5</li>
+<li>On Windows, <a href="https://CRAN.R-project.org/bin/windows/Rtools/rtools45/rtools.html" class="external-link">Rtools45</a>
+</li>
+<li>
+<code>roxygen2</code> version 7.3.2 for the documentation</li>
+<li>
+<code>Rdpack</code> for citations within function documentation</li>
+<li>
+<code>devtools</code> to ease development</li>
+<li>
+<code>rmarkdown</code> for the vignettes</li>
 </ul>
 </div>
 </div>
