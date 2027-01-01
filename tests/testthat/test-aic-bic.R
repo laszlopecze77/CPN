@@ -8,4 +8,3 @@ test_that("AIC and BIC work", {
   expect_equal(nrow(AIC(a, b)), 2)
   expect_true(is.finite(stats::BIC(b)))
 })
-

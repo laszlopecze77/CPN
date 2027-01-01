@@ -92,13 +92,8 @@ cpn <- function(formula,
   formula <- stats::as.formula(formula, env = parent.frame())
   mf <- stats::model.frame(formula = formula, data = data)
   y <- stats::model.response(mf)
-  if (!is.numeric(y) || !is.null(dim(y)) || any(!is.finite(y))) {
-    stop("The response must be a numeric vector of finite values")
-  }
   X <- stats::model.matrix(attr(mf, "terms"), data = mf) # nolint
-  if (qr(X)$rank < ncol(X)) {
-    stop("The design matrix is rank deficient: remove redundant predictors")
-  }
+  check_model_data(y, X)
 
   offset <- stats::model.offset(mf)
   if (is.null(offset)) offset <- rep(0, length(y))
@@ -108,30 +103,7 @@ cpn <- function(formula,
   fit$value <- cpn_neg_log_likelihood(beta_hat, X, y, k_max = k_max,
                                       offset = offset)
 
-  # Compute Hessian and standard errors
-
-  H <- tryCatch({ # nolint
-    numDeriv::hessian(
-      func = function(par) {
-        cpn_neg_log_likelihood(
-          par, X, y, k_max = k_max, offset = offset
-        )
-      },
-      x = beta_hat
-    )
-  }, error = function(e) {
-    warning("Failed to compute Hessian: ", e$message)
-    matrix(NA, length(beta_hat), length(beta_hat))
-  })
-
-  se_hat <- rep(NA_real_, length(beta_hat))
-  if (any(!is.finite(H))) {
-    warning("Hessian contains non-finite values; SEs are not available.")
-  } else if (any(eigen(H, symmetric = TRUE, only.values = TRUE)$values <= 0)) {
-    warning("Hessian is not positive definite; SEs are not available.")
-  } else {
-    se_hat <- sqrt(diag(solve(H)))
-  }
+  se_hat <- cpn_standard_errors(beta_hat, X, y, k_max, offset)
 
   param_names <- c(colnames(X), "mu", "sigma")
   names(beta_hat) <- param_names
@@ -140,20 +112,7 @@ cpn <- function(formula,
   # Compute fitted values (linear predictor)
   eta <- as.vector(X %*% beta_hat[seq_len(ncol(X))]) + offset
   lambda_hat <- exp(eta) # Poisson mean
-  # Truncation pulls the fitted lambda down, so the tail probability alone can
-  # miss a bad fit. Also compare with a much longer sum at the same estimates
-  longer <- cpn_neg_log_likelihood(beta_hat, X, y, k_max = 200,
-                                   offset = offset)
-  if (any(stats::ppois(k_max, lambda_hat, lower.tail = FALSE) > 0.01) ||
-        isTRUE(abs(fit$value - longer) > 0.1)) {
-    advice <- if (k_max < 100) {
-      "refit with k_max = 100 and compare"
-    } else {
-      "consider a normal regression model"
-    }
-    warning("k_max = ", k_max, " may be too small and estimates may be ",
-            "biased; ", advice)
-  }
+  check_k_max(beta_hat, X, y, k_max, offset, lambda_hat, fit$value)
   mu_hat <- beta_hat["mu"]
   sigma_hat <- beta_hat["sigma"]
 
@@ -199,4 +158,55 @@ cpn <- function(formula,
     ),
     class = "cpn"
   )
+}
+
+# Internal: standard errors from the numerical Hessian, NA if not available
+cpn_standard_errors <- function(par, X, y, k_max, offset) { # nolint
+  H <- tryCatch({ # nolint
+    numDeriv::hessian(
+      func = function(p) {
+        cpn_neg_log_likelihood(p, X, y, k_max = k_max, offset = offset)
+      },
+      x = par
+    )
+  }, error = function(e) {
+    warning("Failed to compute Hessian: ", e$message)
+    matrix(NA, length(par), length(par))
+  })
+
+  if (any(!is.finite(H))) {
+    warning("Hessian contains non-finite values; SEs are not available.")
+  } else if (any(eigen(H, symmetric = TRUE, only.values = TRUE)$values <= 0)) {
+    warning("Hessian is not positive definite; SEs are not available.")
+  } else {
+    return(sqrt(diag(solve(H))))
+  }
+  rep(NA_real_, length(par))
+}
+
+# Internal: warn if k_max is too small. Truncation pulls the fitted lambda down,
+# so the tail probability alone can miss a bad fit. Also compare with a much
+# longer sum at the same estimates
+check_k_max <- function(par, X, y, k_max, offset, lambda, value) { # nolint
+  longer <- cpn_neg_log_likelihood(par, X, y, k_max = 200, offset = offset)
+  if (any(stats::ppois(k_max, lambda, lower.tail = FALSE) > 0.01) ||
+        isTRUE(abs(value - longer) > 0.1)) {
+    advice <- if (k_max < 100) {
+      "refit with k_max = 100 and compare"
+    } else {
+      "consider a normal regression model"
+    }
+    warning("k_max = ", k_max, " may be too small and estimates may be ",
+            "biased; ", advice)
+  }
+}
+
+# Internal: reject responses and design matrices that cannot be fitted
+check_model_data <- function(y, X) { # nolint
+  if (!is.numeric(y) || !is.null(dim(y)) || any(!is.finite(y))) {
+    stop("The response must be a numeric vector of finite values")
+  }
+  if (qr(X)$rank < ncol(X)) {
+    stop("The design matrix is rank deficient: remove redundant predictors")
+  }
 }

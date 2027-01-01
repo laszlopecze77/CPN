@@ -1,8 +1,9 @@
 # CPN  <img src="man/figures/cpn_reg.svg" align="right" width="100" />
 
+<!-- badges: start -->
 [![R-CMD-check](https://github.com/laszlopecze77/CPN/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/laszlopecze77/CPN/actions/workflows/R-CMD-check.yaml)
-
 [![Codecov](https://codecov.io/gh/laszlopecze77/CPN/graph/badge.svg)](https://app.codecov.io/gh/laszlopecze77/CPN)
+<!-- badges: end -->
 
 ## Compound Poisson-Normal Regression
 

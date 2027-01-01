@@ -20,11 +20,14 @@
 #'
 #' @details
 #' When a single model is supplied, this function refits the model with terms
-#' added sequentially and reports the change in residual deviance.
+#' added sequentially and reports the change in residual deviance. Every refit
+#' uses the observations of the full model, so rows with missing values in any
+#' of its variables are left out throughout.
 #'
 #' When multiple models are supplied, they are assumed to be nested and ordered
 #' by increasing complexity (based on residual degrees of freedom). The function
-#' then compares their deviances using chi-squared tests.
+#' then compares their deviances using chi-squared tests. All models must have
+#' been fitted to the same observations, otherwise an error is raised.
 #'
 #' @examples
 #' # Simulated data
@@ -81,6 +84,18 @@ h_anova_comp <- function(...) {
   nll <- sapply(models, function(m) m$neg_log_likelihood)
   n_models <- length(models)
 
+  # A likelihood ratio test needs the same observations in every model
+  n_obs <- vapply(models, function(m) nrow(m$model), integer(1))
+  if (length(unique(n_obs)) > 1) {
+    stop("Models were fitted to different numbers of observations (",
+         paste(n_obs, collapse = ", "), "): refit them on the same data")
+  }
+  rows_used <- lapply(models, function(m) rownames(m$model))
+  if (length(unique(rows_used)) > 1) {
+    stop("Models were fitted to different observations: ",
+         "refit them on the same data")
+  }
+
   ord <- order(df_res)
   models <- models[ord]
   df_res <- df_res[ord]
@@ -112,6 +127,19 @@ h_anova_comp <- function(...) {
   )
 }
 
+# The data for sequential refits: only the observations used in the full model,
+# so that a term with missing values cannot change the sample between steps
+h_anova_data <- function(x) {
+  omitted <- attr(x$model, "na.action")
+  if (is.null(omitted)) return(x$data)
+  data <- if (is.data.frame(x$data)) {
+    x$data
+  } else {
+    stats::get_all_vars(x$formula, data = x$data)
+  }
+  data[-as.integer(omitted), , drop = FALSE]
+}
+
 #' Helper function: Sequential Analysis of Deviance for CPN Models
 #'
 #' Computes an analysis of deviance table for objects of class `cpn`,
@@ -138,7 +166,7 @@ h_anova_seq <- function(x) {
   }
 
   response <- as.character(attr(terms_obj, "variables"))[2]
-  data <- x$data
+  data <- h_anova_data(x)
 
   # Offsets are not terms, so they have to be kept in every refit
   offsets <- vapply(

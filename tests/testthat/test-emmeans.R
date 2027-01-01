@@ -227,13 +227,13 @@ test_that("factor EMMs agree with manual linear predictor calculations", {
   # x2 is averaged over at the specified value and is therefore not
   # necessarily retained as a column in the EMM grid.
   grid$x2 <- mean(fit$model$x2)
-  X <- stats::model.matrix(
+  X <- stats::model.matrix( # nolint
     stats::delete.response(fit$terms),
     grid
   )
   beta <- fit$coefficients
-  X <- X[, names(beta), drop = FALSE]
-  V <- stats::vcov(fit)[names(beta), names(beta), drop = FALSE]
+  X <- X[, names(beta), drop = FALSE] # nolint
+  V <- stats::vcov(fit)[names(beta), names(beta), drop = FALSE] # nolint
 
   eta <- drop(X %*% beta)
   se <- sqrt(diag(X %*% V %*% t(X)))
