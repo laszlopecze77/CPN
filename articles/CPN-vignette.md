@@ -130,8 +130,9 @@ function of predictors x1 (categorical) and x2 (continuous).
 ``` r
 
 fit <- cpn(y ~ x1 + x2, data = data)
-# Warning in cpn(y ~ x1 + x2, data = data): k_max = 10 may be too small and
-# estimates may be biased; refit with k_max = 100 and compare
+# Warning in check_k_max(beta_hat, X, y, k_max, offset, lambda_hat, fit$value):
+# k_max = 10 may be too small and estimates may be biased; refit with k_max = 100
+# and compare
 ```
 
 ## Choosing the Truncation Parameter (`k_max`)

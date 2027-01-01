@@ -114,7 +114,8 @@ data frame with columns:</p><dl><dt><code>fit</code></dt>
 the standard errors of both the linear predictor and the estimated <code>mu</code>
 parameter are combined using the delta method.</p>
 <p>Factor levels in <code>newdata</code> are aligned to match those used in the
-original model fit.</p>
+original model fit, and unknown levels are an error. There is one prediction
+per row of <code>newdata</code>; rows with missing predictors give <code>NA</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

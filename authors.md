@@ -10,13 +10,13 @@
 
 ## Citation
 
-Pecze L (2026). *CPN: Compound Poisson-Normal Regression*. R package
+Pecze L (2027). *CPN: Compound Poisson-Normal Regression*. R package
 version 0.1.0, <https://laszlopecze77.github.io/CPN/>.
 
     @Manual{,
       title = {CPN: Compound Poisson-Normal Regression},
       author = {Laszlo Pecze},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.1.0},
       url = {https://laszlopecze77.github.io/CPN/},
     }

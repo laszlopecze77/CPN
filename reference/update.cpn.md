@@ -7,7 +7,7 @@ model formula or data.
 
 ``` r
 # S3 method for class 'cpn'
-update(object, new_formula, data = NULL, ...)
+update(object, new_formula = . ~ ., data = NULL, ...)
 ```
 
 ## Arguments
@@ -19,7 +19,8 @@ update(object, new_formula, data = NULL, ...)
 
 - new_formula:
 
-  A formula object specifying the new model formula.
+  A formula object specifying the new model formula. The default keeps
+  the current formula.
 
 - data:
 

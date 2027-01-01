@@ -60,6 +60,9 @@ bcpn(
 
   - `sigma`: prior for normal sd (default: `"dgamma(0.01, 0.01)"`)
 
+  The priors for `mu` and `sigma` apply to `y / sd(y)`, not to `y` in
+  its original units.
+
 ## Value
 
 An `mcmc.list` object from the `coda` package containing posterior
@@ -73,6 +76,9 @@ distribution where the count variable \\X\\ is Poisson-distributed with
 a log-linear model for its rate parameter, and the observations \\y\\
 are normal with mean \\\\\mu\\ X\\ and variance \\\\\sigma\\^2 X\\ (with
 a large variance if \\X=0\\).
+
+The model is fitted to `y / sd(y)` and the samples are converted back,
+so the results do not depend on the units of `y`.
 
 The counts are sampled by JAGS, so no truncation of the Poisson
 distribution is needed. Starting values are based on the moments of `y`.
@@ -111,19 +117,19 @@ summary(fit)
 #>    plus standard error of the mean:
 #> 
 #>               Mean     SD Naive SE Time-series SE
-#> Diff        -1.291 0.5126 0.003625       0.006432
-#> Expected[1]  2.846 0.4901 0.003465       0.004272
-#> Expected[2]  1.556 0.3521 0.002490       0.004171
-#> mu           1.838 0.2880 0.002036       0.004082
-#> sigma        2.519 0.2891 0.002044       0.004401
+#> Diff        -1.274 0.5096 0.003604       0.006412
+#> Expected[1]  2.843 0.4924 0.003482       0.004247
+#> Expected[2]  1.568 0.3482 0.002462       0.003752
+#> mu           1.839 0.2876 0.002034       0.004147
+#> sigma        2.522 0.2924 0.002068       0.004435
 #> 
 #> 2. Quantiles for each variable:
 #> 
 #>                2.5%    25%    50%     75%   97.5%
-#> Diff        -2.3385 -1.623 -1.276 -0.9445 -0.3316
-#> Expected[1]  1.9553  2.508  2.821  3.1575  3.8943
-#> Expected[2]  0.9495  1.306  1.526  1.7708  2.3214
-#> mu           1.2995  1.641  1.824  2.0231  2.4342
-#> sigma        2.0108  2.315  2.499  2.7031  3.1421
+#> Diff        -2.3166 -1.605 -1.262 -0.9308 -0.3145
+#> Expected[1]  1.9464  2.502  2.813  3.1529  3.8922
+#> Expected[2]  0.9693  1.321  1.543  1.7817  2.3468
+#> mu           1.3112  1.639  1.827  2.0264  2.4370
+#> sigma        2.0115  2.317  2.499  2.7053  3.1600
 #> 
 ```

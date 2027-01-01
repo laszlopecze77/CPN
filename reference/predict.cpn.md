@@ -75,7 +75,8 @@ standard errors of both the linear predictor and the estimated `mu`
 parameter are combined using the delta method.
 
 Factor levels in `newdata` are aligned to match those used in the
-original model fit.
+original model fit, and unknown levels are an error. There is one
+prediction per row of `newdata`; rows with missing predictors give `NA`.
 
 ## See also
 

@@ -57,7 +57,7 @@
                         <h4 data-toc-skip class="author">Laszlo
 Pecze</h4>
             
-            <h4 data-toc-skip class="date">2026-12-31</h4>
+            <h4 data-toc-skip class="date">2027-01-01</h4>
       
 
       <div class="d-none name"><code>CPN-vignette.Rmd</code></div>
@@ -210,8 +210,9 @@ standard formula interface. The response variable y is modeled as a
 function of predictors x1 (categorical) and x2 (continuous).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cpn.html">cpn</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span></span>
-<span><span class="co"># Warning in cpn(y ~ x1 + x2, data = data): k_max = 10 may be too small and</span></span>
-<span><span class="co"># estimates may be biased; refit with k_max = 100 and compare</span></span></code></pre></div>
+<span><span class="co"># Warning in check_k_max(beta_hat, X, y, k_max, offset, lambda_hat, fit$value):</span></span>
+<span><span class="co"># k_max = 10 may be too small and estimates may be biased; refit with k_max = 100</span></span>
+<span><span class="co"># and compare</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="choosing-the-truncation-parameter-k_max">Choosing the Truncation Parameter (<code>k_max</code>)<a class="anchor" aria-label="anchor" href="#choosing-the-truncation-parameter-k_max"></a>
