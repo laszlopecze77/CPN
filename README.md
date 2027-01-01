@@ -18,12 +18,32 @@ healthcare costs, environmental measurements, or biological signals.
 
 ## Installation
 
-Install the current development version from GitHub with:
+CPN requires [JAGS](https://mcmc-jags.sourceforge.io/) (Just Another Gibbs
+Sampler), a separate program that is not installed automatically with R packages.
+
+**1. Install JAGS 5**
+
+- **Windows and macOS:** download the installer from
+  [SourceForge](https://sourceforge.net/projects/mcmc-jags/files/JAGS/5.x/).
+- **Linux:** use your package manager or build from source. Check the version,
+  as some distributions still provide JAGS 4.
+
+**2. Install the development version of CPN from GitHub**
 
 ```r
 if (!require("remotes")) install.packages("remotes")
 remotes::install_github("laszlopecze77/CPN")
 ```
+
+**3. Check the setup**
+
+```r
+library(rjags)  # should report "Linked to JAGS 5.x.x"
+library(CPN)
+```
+
+If you see `Failed to locate any version of JAGS`, install JAGS and restart R.
+
 ## Getting Started
 
 See the [introductory vignette](https://laszlopecze77.github.io/CPN/articles/CPN-vignette.html).
@@ -38,11 +58,10 @@ To cite `CPN` please see [here](https://laszlopecze77.github.io/CPN/authors.html
 Development dependencies:
 
 - R version >= 4.5.0
-- For windows machines, rtools45
-  (<https://CRAN.R-project.org/bin/windows/Rtools/rtools45/rtools.html>)
-- package`roxygen2` version 7.3.2 for the documentation.
-- package `Rdpack` for the citation within function documentation.
-- package `devtools` to ease the development.
-- package `rmarkdown` for the vignettes.
-- package `sessioninfo` version 1.2.2 if running under windows.
-  See current issue <https://github.com/r-lib/sessioninfo/issues/112>.
+- JAGS 5
+- On Windows,
+  [Rtools45](https://CRAN.R-project.org/bin/windows/Rtools/rtools45/rtools.html)
+- `roxygen2` version 7.3.2 for the documentation
+- `Rdpack` for citations within function documentation
+- `devtools` to ease development
+- `rmarkdown` for the vignettes
