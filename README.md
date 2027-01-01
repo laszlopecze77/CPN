@@ -15,6 +15,12 @@ normally distributed amounts. This model is useful for describing aggregated
 outcomes with both random frequency and variation in magnitude, such as 
 healthcare costs, environmental measurements, or biological signals. 
 
+## Model assumption
+
+Predictors act only on the **event rate** (`lambda`). The mean event size
+(`mu`) and its standard deviation (`sigma`) are assumed to be the same for all
+observations. For example, with `y ~ group`, groups can differ in how often
+events occur, but not in how large the events are.
 
 ## Installation
 

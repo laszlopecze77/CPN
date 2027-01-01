@@ -36,7 +36,7 @@ Suggests:
     lintr,
     rmarkdown,
     tools
-SystemRequirements: JAGS (>= 4.0.0)
+SystemRequirements: JAGS (>= 5.0.0)
 VignetteBuilder: knitr
 RoxygenNote: 7.3.2
 RdMacros: Rdpack

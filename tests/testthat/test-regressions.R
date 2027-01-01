@@ -1,3 +1,5 @@
+skip_on_cran()
+
 set.seed(1)
 d <- simulate_cpn_data(n = 300, beta = c(-0.5, -0.3, 0.3))
 
