@@ -49,7 +49,8 @@ causes can be excluded.
 ``` r
 dat <- simulate_cpn_data(200, beta = c(0.5, -0.3, 0.3))
 fit <- cpn(y ~ x1 + x2, data = dat)
+#> Warning: k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare
 check_extra_variation(fit)
-#>           rho         LR   p_value
-#> 1 -0.01879215 0.01366294 0.9069484
+#>           rho       LR   p_value
+#> 1 -0.09860225 2.058316 0.1513774
 ```

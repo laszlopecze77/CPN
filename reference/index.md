@@ -11,9 +11,6 @@
 - [`anova(`*`<cpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/anova.cpn.md)
   : Analysis of Deviance for CPN Models
 
-- [`bcpn()`](https://laszlopecze77.github.io/CPN/reference/bcpn.md) :
-  Bayesian Compound Poisson-Normal (bCPN) Regression Model
-
 - [`check_constant_size()`](https://laszlopecze77.github.io/CPN/reference/check_constant_size.md)
   : Check the assumption of a common event size
 
@@ -38,9 +35,6 @@
 
 - [`logLik(`*`<cpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/logLik.cpn.md)
   : Extract Log-Likelihood from a CPN Model
-
-- [`plot(`*`<bcpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/plot.bcpn.md)
-  : Plot Posterior Distributions of Expected Means from bCPN Model
 
 - [`plot(`*`<cpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/plot.cpn.md)
   : Plot Diagnostics for a CPN Model

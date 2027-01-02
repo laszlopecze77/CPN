@@ -38,7 +38,7 @@ are examined one at a time, and only linear trends in `mu` and
 dat <- simulate_cpn_data(200, beta = c(0.5, -0.3, 0.3))
 fit <- cpn(y ~ x1 + x2, data = dat)
 check_constant_size(fit)
-#>   variable       LR df   p_value    p_holm      mu_range  sigma_range
-#> 1       x1 1.780870  2 0.4104772 0.4104772 0.996 to 1.29 1.84 to 1.97
-#> 2       x2 4.509749  2 0.1048867 0.2097734 0.822 to 1.39 1.49 to 2.43
+#>   variable       LR df    p_value     p_holm      mu_range  sigma_range
+#> 1       x1 6.517180  2 0.03844256 0.07688513 0.837 to 1.08 1.61 to 2.21
+#> 2       x2 3.626498  2 0.16312331 0.16312331 0.566 to 1.36  1.5 to 2.43
 ```

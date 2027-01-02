@@ -13,6 +13,8 @@ Useful links:
 
 - <https://laszlopecze77.github.io/CPN/>
 
+- Report bugs at <https://github.com/laszlopecze77/CPN/issues>
+
 ## Author
 
 **Maintainer**: Laszlo Pecze <laszlopecze77@gmail.com>
