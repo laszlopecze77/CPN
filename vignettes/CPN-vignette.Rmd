@@ -166,7 +166,9 @@ summary(fit30)
 
 The coefficients act on the logarithm of the expected number of events, \( \lambda \). Holding other predictors fixed, a one-unit increase in `x2` multiplies \( \lambda \), and therefore \( \mathbb{E}[Y] = \lambda\mu \), by `exp(coefficient)`. The `x1B` coefficient gives the same kind of ratio for group B compared with group A.
 
-`mu` is the average contribution of one event and `sigma` is its standard deviation. They are shared by all observations.
+`mu` is the average contribution of one event and `sigma` is its standard deviation. 
+It is assumed that predictors change only the event rate (`lambda`), not the event size (`mu` and `sigma`). If groups may differ in event size, fit each
+group separately with `y ~ 1` and compare the estimates. 
 
 ```{r ratios}
 exp(coef(fit30, full = FALSE)[-1])
