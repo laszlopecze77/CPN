@@ -38,21 +38,6 @@ test_that("predict returns one value per row of newdata", {
   expect_error(predict(fit, data.frame(x1 = "C", x2 = 0)), "Unknown level")
 })
 
-test_that("bcpn does not depend on the units of y", {
-  set.seed(5)
-  k <- stats::rpois(300, 2)
-  dat <- data.frame(y = stats::rnorm(300, k, 0.5 * sqrt(k)))
-  run <- function(s) {
-    fit <- suppressWarnings(
-      bcpn(y ~ 1, data = data.frame(y = dat$y * s), n_iter = 5000)
-    )
-    colMeans(as.matrix(fit))[c("Expected", "mu", "sigma")] / s
-  }
-  base <- run(1)
-  expect_equal(run(1e-6), base, tolerance = 0.1)
-  expect_equal(run(1e6), base, tolerance = 0.1)
-})
-
 test_that("update works with new data only", {
   fit <- cpn(y ~ x1 + x2, data = d)
   new <- update(fit, data = d[1:200, ])

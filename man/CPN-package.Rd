@@ -12,6 +12,7 @@ Provides tools to fit regression models when the outcome follows a Compound Pois
 Useful links:
 \itemize{
   \item \url{https://laszlopecze77.github.io/CPN/}
+  \item Report bugs at \url{https://github.com/laszlopecze77/CPN/issues}
 }
 
 }

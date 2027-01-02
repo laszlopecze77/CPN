@@ -19,7 +19,7 @@ options(prompt = "R> ", continue = "+  ", width = 70, useFancyQuotes = FALSE)
 \Shorttitle{Compound Poisson-Normal Regression}
 
 \Abstract{
-Many responses are totals of a random number of continuous contributions: they are exactly zero when no event occurs and continuous otherwise. The \proglang{R} package \pkg{CPN} fits regression models for such data based on the compound Poisson-normal (CPN) distribution, in which a latent Poisson count determines how many normally distributed amounts are summed. In contrast to the compound Poisson-gamma model, the response may take negative values. Covariates act on the Poisson rate through a log link. The package offers maximum likelihood estimation with a formula interface and methods familiar from generalized linear models, Bayesian estimation for simple designs, and diagnostics for two of the model assumptions. We describe the model, its assumptions and their limitations, and illustrate the software with simulated data.
+Many responses are totals of a random number of continuous contributions: they are exactly zero when no event occurs and continuous otherwise. The \proglang{R} package \pkg{CPN} fits regression models for such data based on the compound Poisson-normal (CPN) distribution, in which a latent Poisson count determines how many normally distributed amounts are summed. In contrast to the compound Poisson-gamma model, the response may take negative values. Covariates act on the Poisson rate through a log link. The package offers maximum likelihood estimation with a formula interface, methods familiar from generalized linear models, and diagnostics for two of the model assumptions. We describe the model, its assumptions and their limitations, and illustrate the software with simulated data.
 }
 
 \Keywords{compound Poisson distribution, semicontinuous data, excess zeros, regression, \proglang{R}}
@@ -83,10 +83,6 @@ The log-likelihood is evaluated on the logarithmic scale, with the series in Equ
 
 Nested models are compared by likelihood ratio tests. A sequential (type~I) analysis of deviance adds the terms in the order of the formula, refitting all parameters at each step, so that the result depends on this order. The deviance residuals compare the log-likelihood contribution of each observation with its maximum over the event rate, with $\mu$ and $\sigma$ held at their estimates.
 
-\subsection{Bayesian estimation}
-
-For models with an intercept only or a single factor with two levels, the function \fct{bcpn} samples from the posterior distribution with \proglang{JAGS} \citep{plummer2003jags}, treating the counts $N_i$ as latent variables, so that no truncation is needed. The response is divided by its standard deviation before sampling, vague priors are specified on that scale, and the samples are transformed back. The point mass at zero is represented by a normal distribution with very small variance. Convergence can be assessed with the package \pkg{coda} \citep{plummer2006coda}.
-
 \subsection{Diagnostics for the assumptions} \label{sec:checks}
 
 The function \fct{check\_constant\_size} examines one predictor at a time. It compares the fitted model by a likelihood ratio test with a model in which $\mu$ and $\log(\sigma)$ also depend linearly on that predictor. The resulting $p$~values are adjusted by the method of Holm.
@@ -119,36 +115,6 @@ The fitted model returns an object of class \class{cpn} containing estimated coe
 
 
 
-\subsection{Model assumptions} \label{sec:assumptions}
-
-Inference from the CPN model relies on the following assumptions:
-\begin{itemize}
-\item Given the covariates, the number of events $N_i$ follows a Poisson distribution.
-\item The event sizes $Z_{ij}$ are normally distributed.
-\item The parameters $\mu$ and $\sigma$ are common to all observations, so that covariates change only the event rate.
-\item The event sizes within an observation are independent of each other and of $N_i$.
-\item The covariates act log-linearly on $\lambda_i$, and no important predictor is omitted.
-\item The observations are independent.
-\end{itemize}
-Consequently, $y_i = 0$ corresponds to the absence of events (apart from events with sizes summing to zero, which has probability zero), and
-\begin{equation} \label{eq:moments}
-\mathrm{E}(y_i) = \lambda_i \mu, \qquad \mathrm{Var}(y_i) = \lambda_i (\mu^2 + \sigma^2).
-\end{equation}
-In addition, the truncation limit \code{k_max} has to be large enough for the numerical approximation to be accurate.
-
-\subsection{Checking the assumptions} \label{sec:checks}
-
-Two likelihood ratio tests are available as diagnostics. The function \fct{check\_constant\_size} considers one predictor at a time and compares the fitted model with a model in which $\mu$ and $\log(\sigma)$ also depend linearly on that predictor. The resulting $p$~values are adjusted by the method of Holm.
-
-The function \fct{check\_extra\_variation} compares the fitted model with a model in which any two event sizes of the same observation have correlation $\rho$, so that
-\begin{equation} \label{eq:rho}
-\mathrm{Var}(y_i \mid N_i = k) = k \sigma^2 \{1 + (k - 1) \rho\},
-\end{equation}
-and tests the hypothesis $\rho = 0$. As only the totals are observed, this is an indirect test. A significant result can be caused by dependent event sizes, non-Poisson counts, omitted predictors, event sizes that differ between observations, or non-normal event sizes, and the test cannot distinguish between these causes.
-
-For both functions, a small $p$~value indicates a possible problem. A large $p$~value means that no evidence of a problem was found, not that the assumptions hold. The tests can have low power in small samples, and they do not examine the independence of the observations.
-
-
 %% -- Illustrations ------------------------------------------------------------
 
 %% - Virtually all JSS manuscripts list source code along with the generated
@@ -164,7 +130,7 @@ For both functions, a small $p$~value indicates a possible problem. A large $p$~
 %% - Comments within the code chunks should be avoided - these should be made
 %%   within the regular LaTeX text.
 
-It returns an object of class \class{cpn}, for which methods such as \fct{summary}, \fct{coef}, \fct{vcov}, \fct{logLik}, \fct{AIC}, \fct{anova}, \fct{predict}, \fct{residuals}, \fct{plot} and \fct{update} are available. Estimated marginal means can be obtained with the package \pkg{emmeans} \citep{lenth2026emmeans}. The function \fct{bcpn} provides Bayesian estimation and \fct{simulate\_cpn\_data} generates example data.
+It returns an object of class \class{cpn}, for which methods such as \fct{summary}, \fct{coef}, \fct{vcov}, \fct{logLik}, \fct{AIC}, \fct{anova}, \fct{predict}, \fct{residuals}, \fct{plot} and \fct{update} are available. Estimated marginal means can be obtained with the package \pkg{emmeans} \citep{lenth2026emmeans}. The function \fct{simulate\_cpn\_data} generates example data.
 
 \section{Illustrations} \label{sec:illustrations}
 
@@ -181,7 +147,7 @@ Figure~\ref{fig:strip} shows the response by group.
 \centering
 <<strip, echo=FALSE, fig=TRUE, height=4.5, width=7>>=
 stripchart(y ~ x1, data = data, vertical = TRUE, method = "jitter",
-  pch = 19, cex = 0.6, col = c("blue", "red"), xlab = "x1", ylab = "y")
+           pch = 19, cex = 0.6, col = c("blue", "red"), xlab = "x1", ylab = "y")
 @
 \caption{\label{fig:strip} Simulated response \code{y} by group \code{x1}.}
 \end{figure}
@@ -200,7 +166,7 @@ The regression coefficients describe the event rate. Their exponentials are rate
 est <- coef(fit, full = FALSE)
 se <- sqrt(diag(vcov(fit)))[seq_along(est)]
 exp(cbind(ratio = est, lower = est - qnorm(0.975) * se,
-  upper = est + qnorm(0.975) * se))[-1, ]
+          upper = est + qnorm(0.975) * se))[-1, ]
 @
 
 The estimated event rate in group B is lower than in group A, and it increases with \code{x2}. Both intervals contain the values used in the simulation, $\exp(-0.3) = 0.74$ and $\exp(0.7) = 2.01$.
@@ -241,11 +207,7 @@ new_df <- data.frame(
   x2 = c(0.5, -0.3)
 )
 predict(fit, newdata = new_df, type = "response", interval = "confidence")
-<<checks>>=
-check_constant_size(fit)
-check_extra_variation(fit)
 @
-At the 5\% level neither diagnostic indicates a problem, as expected for data simulated from the model.
 
 \subsection{Prediction and marginal means}
 
@@ -253,7 +215,7 @@ Expected responses for new data are obtained with \fct{predict}.
 <<predict>>=
 new_df <- data.frame(x1 = c("A", "B"), x2 = c(0, 0))
 predict(fit, newdata = new_df, type = "response",
-  interval = "confidence")
+        interval = "confidence")
 @
 Group means at the average value of \code{x2}, and their ratio, are given by \pkg{emmeans}.
 <<emmeans>>=
@@ -263,19 +225,6 @@ emm
 pairs(emm)
 @
 
-\subsection{Bayesian estimation}
-
-Since \fct{bcpn} accepts a single binary factor, we compare it with the maximum likelihood fit of the same reduced model. This model omits \code{x2} and is therefore misspecified for these data; it serves only to illustrate the interface. The random seed of \proglang{JAGS} is not set by \fct{set.seed}, so that the posterior summaries vary slightly between runs.
-<<bayes>>=
-bfit <- bcpn(y ~ x1, data = data, n_iter = 20000, n_chains = 3)
-coda::gelman.diag(bfit, multivariate = FALSE)
-draws <- as.matrix(bfit)
-t(apply(draws, 2, quantile, probs = c(0.5, 0.025, 0.975)))
-ml <- cpn(y ~ x1, data = data, k_max = 30)
-predict(ml, data.frame(x1 = c("A", "B")), type = "response")
-@
-
-For this reduced model, the posterior medians of the group means are close to the maximum likelihood estimates.
 
 \subsection{Comparison with a linear model}
 
@@ -293,11 +242,11 @@ The $p$~value for \code{x1} is \Sexpr{format.pval(p_lm, digits = 2, eps = 0.001)
 
 \section{Summary and discussion} \label{sec:discussion}
 
-The package \pkg{CPN} provides regression modeling for totals of a random number of normally distributed amounts, including negative ones. Several limitations should be kept in mind. Covariates affect only the event rate, not the size of events. The rate and the mean event size can be difficult to separate when $\sigma$ is large relative to $\mu$ or when samples are small. Maximum likelihood estimation requires a truncation of the series, whose adequacy should be checked. Bayesian estimation is restricted to an intercept or one binary factor. Random effects for clustered or repeated observations are not available. Natural extensions are regression models for $\mu$ and $\sigma$ and for more general designs in the Bayesian analysis.
+The package \pkg{CPN} provides regression modeling for totals of a random number of normally distributed amounts, including negative ones. Several limitations should be kept in mind. Covariates affect only the event rate, not the size of events. The rate and the mean event size can be difficult to separate when $\sigma$ is large relative to $\mu$ or when samples are small. Maximum likelihood estimation requires a truncation of the series, whose adequacy should be checked. Random effects for clustered or repeated observations are not available. Natural extensions include regression models for the event-size parameters $\mu$ and $\sigma$, and models that account for clustering or repeated observations.
 
 \section*{Computational details}
 
-The results in this paper were obtained using \Sexpr{R.version.string} with the packages \pkg{CPN} \Sexpr{as.character(packageVersion("CPN"))}, \pkg{emmeans} \Sexpr{as.character(packageVersion("emmeans"))}, \pkg{coda} \Sexpr{as.character(packageVersion("coda"))} and \pkg{rjags} \Sexpr{as.character(packageVersion("rjags"))}, and \proglang{JAGS} \Sexpr{as.character(rjags::jags.version())}. \proglang{R} \citep{Rcore} is available from CRAN at \url{https://CRAN.R-project.org/}. The development version of \pkg{CPN} can be installed with
+The results in this paper were obtained using \Sexpr{R.version.string} with the packages \pkg{CPN} \Sexpr{as.character(packageVersion("CPN"))} and \pkg{emmeans} \Sexpr{as.character(packageVersion("emmeans"))}. \proglang{R} \citep{Rcore} is available from CRAN at \url{https://CRAN.R-project.org/}. The development version of \pkg{CPN} can be installed with
 \begin{Code}
 remotes::install_github("laszlopecze77/CPN")
 \end{Code}

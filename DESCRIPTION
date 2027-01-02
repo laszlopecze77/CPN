@@ -36,7 +36,6 @@ Suggests:
     lintr,
     rmarkdown,
     tools
-SystemRequirements: JAGS (>= 5.0.0)
 VignetteBuilder: knitr
 RdMacros: Rdpack
 URL: https://laszlopecze77.github.io/CPN/

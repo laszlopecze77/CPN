@@ -87,7 +87,7 @@ test_that(
 test_that("anova and cpn agree on the null model degrees of freedom", {
   set.seed(1)
   d <- simulate_cpn_data()
-  fit <- suppressWarnings(cpn(y ~ x1 + x2, data = d))
+  fit <- suppressWarnings(cpn(y ~ x1 + x2, data = d, k_max = 30))
   tab <- anova(fit)
   expect_equal(fit$df_null, nrow(d) - 3)
   expect_equal(tab$`Resid. Df`[1], fit$df_null)

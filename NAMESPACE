@@ -6,7 +6,6 @@ S3method(coef,cpn)
 S3method(emm_basis,cpn)
 S3method(fitted,cpn)
 S3method(logLik,cpn)
-S3method(plot,bcpn)
 S3method(plot,cpn)
 S3method(predict,cpn)
 S3method(print,anova.cpn)
@@ -18,7 +17,6 @@ S3method(summary,cpn)
 S3method(update,cpn)
 S3method(vcov,cpn)
 export(BIC.cpn)
-export(bcpn)
 export(check_constant_size)
 export(check_extra_variation)
 export(cpn)
@@ -29,17 +27,7 @@ importFrom(emmeans,
   emm_basis,
   recover_data
 )
-importFrom(graphics,
-  abline,
-  legend,
-  lines,
-  text
-)
 importFrom(numDeriv,hessian)
-importFrom(rjags,
-  coda.samples,
-  jags.model
-)
 importFrom(stats,
   .getXlevels,
   AIC,
@@ -56,7 +44,6 @@ importFrom(stats,
   sd,
   setNames,
   terms,
-  update,
   vcov
 )
 importFrom(stats4,BIC)
