@@ -41,3 +41,4 @@ VignetteBuilder: knitr
 RoxygenNote: 7.3.2
 RdMacros: Rdpack
 URL: https://laszlopecze77.github.io/CPN/
+BugReports: https://github.com/laszlopecze77/CPN/issues
