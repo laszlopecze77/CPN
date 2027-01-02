@@ -214,7 +214,7 @@ summary(fit30)
 # Estimated mu parameter: 0.9405
 # Estimated sigma parameter: 1.6953
 # 
-# Null deviance: 112.95 on 99 degrees of freedom
+# Null deviance: 112.95 on 97 degrees of freedom
 # Residual deviance: 100.90 on 95 degrees of freedom
 # AIC: 459.48
 ```
@@ -346,10 +346,10 @@ formula.
 ``` r
 
 anova(fit30)
-#       Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
-#  Residuals                        97     112.95                  
-#         x1      1   6.7994        96     108.97  0.0091188     **
-#         x2      1   21.922        95      100.9 2.8394e-06    ***
+#  Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
+#  NULL                        97     112.95                  
+#    x1      1   6.7994        96     108.97  0.0091188     **
+#    x2      1   21.922        95      100.9 2.8394e-06    ***
 # ---
 # Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```

@@ -101,7 +101,7 @@ summary(fit)
 #> Estimated mu parameter: 0.9604
 #> Estimated sigma parameter: 1.7062
 #> 
-#> Null deviance: 112.30 on 99 degrees of freedom
+#> Null deviance: 112.30 on 97 degrees of freedom
 #> Residual deviance: 98.29 on 95 degrees of freedom
 #> AIC: 459.74
 ```

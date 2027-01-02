@@ -287,7 +287,7 @@ such as AIC.</p>
 <span><span class="co"># Estimated mu parameter: 0.9405</span></span>
 <span><span class="co"># Estimated sigma parameter: 1.6953</span></span>
 <span><span class="co"># </span></span>
-<span><span class="co"># Null deviance: 112.95 on 99 degrees of freedom</span></span>
+<span><span class="co"># Null deviance: 112.95 on 97 degrees of freedom</span></span>
 <span><span class="co"># Residual deviance: 100.90 on 95 degrees of freedom</span></span>
 <span><span class="co"># AIC: 459.48</span></span></code></pre></div>
 <div class="section level3">
@@ -404,10 +404,10 @@ predictor to the model fit, based on the order in which they appear in
 the formula.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit30</span><span class="op">)</span></span>
-<span><span class="co">#       Term     Df Deviance Resid. Df Resid. Dev   Pr(&gt;Chi) Signif</span></span>
-<span><span class="co">#  Residuals                        97     112.95                  </span></span>
-<span><span class="co">#         x1      1   6.7994        96     108.97  0.0091188     **</span></span>
-<span><span class="co">#         x2      1   21.922        95      100.9 2.8394e-06    ***</span></span>
+<span><span class="co">#  Term     Df Deviance Resid. Df Resid. Dev   Pr(&gt;Chi) Signif</span></span>
+<span><span class="co">#  NULL                        97     112.95                  </span></span>
+<span><span class="co">#    x1      1   6.7994        96     108.97  0.0091188     **</span></span>
+<span><span class="co">#    x2      1   21.922        95      100.9 2.8394e-06    ***</span></span>
 <span><span class="co"># ---</span></span>
 <span><span class="co"># Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
 <p><code>Deviance</code> is the likelihood ratio statistic, twice the

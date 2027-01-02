@@ -63,10 +63,10 @@ fit <- cpn(y ~ x1 + x2, data = data)
 #> Warning: k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare
 anova(fit)
 #> Warning: k_max = 10 may be too small and estimates may be biased; refit with k_max = 100 and compare
-#>       Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
-#>  Residuals                        97      112.3                  
-#>         x1      1   6.7993        96     108.16  0.0091193     **
-#>         x2      1   21.657        95     98.288 3.2607e-06    ***
+#>  Term     Df Deviance Resid. Df Resid. Dev   Pr(>Chi) Signif
+#>  NULL                        97      112.3                  
+#>    x1      1   6.7993        96     108.16  0.0091193     **
+#>    x2      1   21.657        95     98.288 3.2607e-06    ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
