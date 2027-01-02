@@ -185,7 +185,7 @@ h_anova_seq <- function(x) {
 
   rows <- list()
   rows[[1]] <- list(
-    Term = "Residuals",
+    Term = "NULL",
     Df = NA,
     Deviance = NA,
     `Resid. Df` = df_prev,

@@ -128,7 +128,7 @@ cpn <- function(formula,
     y, null_lambda, null_par[2], null_par[3], k_max
   )^2)
   residual_deviance <- sum(dev_res^2)
-  df_null <- length(y) - 1
+  df_null <- length(y) - 3 # intercept, mu and sigma
   df_residual <- length(y) - length(beta_hat)
 
   model_frame <- stats::model.frame(formula, data)

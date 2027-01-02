@@ -17,5 +17,5 @@ coef.cpn <- function(object, full = TRUE, ...) {
   if (full) {
     return(c(object$coefficients, object$mu, object$sigma))
   }
-  return(object$coefficients)
+  object$coefficients
 }

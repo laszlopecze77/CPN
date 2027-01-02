@@ -233,5 +233,3 @@ check_mixing <- function(samples, n_chains) {
             round(ess), ", lambda about ", round(lambda), "). ", advice)
   }
 }
-
-
