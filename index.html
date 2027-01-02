@@ -60,6 +60,11 @@
 <p>The Compound Poisson-Normal model is used to model data that consist of a random number of additive, continuous outcomes. In this model, the number of events follows a Poisson distribution, while the size of each event is drawn from a Normal distribution. The total observed value is the sum of these normally distributed amounts. This model is useful for describing aggregated outcomes with both random frequency and variation in magnitude, such as healthcare costs, environmental measurements, or biological signals.</p>
 </div>
 <div class="section level2">
+<h2 id="model-assumption">Model assumption<a class="anchor" aria-label="anchor" href="#model-assumption"></a>
+</h2>
+<p>Predictors act only on the <strong>event rate</strong> (<code>lambda</code>). The mean event size (<code>mu</code>) and its standard deviation (<code>sigma</code>) are assumed to be the same for all observations. For example, with <code>y ~ group</code>, groups can differ in how often events occur, but not in how large the events are.</p>
+</div>
+<div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <p>CPN requires <a href="https://mcmc-jags.sourceforge.io/" class="external-link">JAGS</a> (Just Another Gibbs Sampler), a separate program that is not installed automatically with R packages.</p>

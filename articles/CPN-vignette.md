@@ -228,7 +228,10 @@ multiplies $`\lambda`$, and therefore $`\mathbb{E}[Y] = \lambda\mu`$, by
 for group B compared with group A.
 
 `mu` is the average contribution of one event and `sigma` is its
-standard deviation. They are shared by all observations.
+standard deviation. It is assumed that predictors change only the event
+rate (`lambda`), not the event size (`mu` and `sigma`). If groups may
+differ in event size, fit each group separately with `y ~ 1` and compare
+the estimates.
 
 ``` r
 

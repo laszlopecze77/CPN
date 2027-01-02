@@ -57,7 +57,7 @@
                         <h4 data-toc-skip class="author">Laszlo
 Pecze</h4>
             
-            <h4 data-toc-skip class="date">2027-01-01</h4>
+            <h4 data-toc-skip class="date">2027-01-02</h4>
       
 
       <div class="d-none name"><code>CPN-vignette.Rmd</code></div>
@@ -304,8 +304,11 @@ and therefore
 by <code>exp(coefficient)</code>. The <code>x1B</code> coefficient gives
 the same kind of ratio for group B compared with group A.</p>
 <p><code>mu</code> is the average contribution of one event and
-<code>sigma</code> is its standard deviation. They are shared by all
-observations.</p>
+<code>sigma</code> is its standard deviation. It is assumed that
+predictors change only the event rate (<code>lambda</code>), not the
+event size (<code>mu</code> and <code>sigma</code>). If groups may
+differ in event size, fit each group separately with <code>y ~ 1</code>
+and compare the estimates.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit30</span>, full <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#       x1B        x2 </span></span>
