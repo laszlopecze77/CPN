@@ -43,3 +43,7 @@ plot(
 - ...:
 
   Additional graphical parameters passed to `plot`.
+
+## Value
+
+No return value, called for its side effect of drawing a plot.

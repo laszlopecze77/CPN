@@ -305,6 +305,60 @@ residuals(fit30)[1:10]
 #  [7]  1.73497655  0.86281782 -0.12209258 -0.22100204
 ```
 
+## Checking Model Assumptions
+
+Two functions help to check whether the model is suitable for the data.
+In both, a p-value below 0.05 indicates a possible problem. A larger
+p-value means that no evidence of a problem was found, not that the
+assumption has been proven.
+
+### Is the event size common to all observations?
+
+The model lets predictors change only the event rate, and assumes that
+`mu` and `sigma` are the same for all observations. For each predictor,
+[`check_constant_size()`](https://laszlopecze77.github.io/CPN/reference/check_constant_size.md)
+compares the fitted model with one in which `mu` and `sigma` can also
+depend on that predictor, using a likelihood ratio test.
+
+``` r
+
+check_constant_size(fit30)
+#   variable        LR df   p_value    p_holm      mu_range  sigma_range
+# 1       x1 2.7223563  2 0.2563586 0.5127172 0.748 to 1.33 1.56 to 1.83
+# 2       x2 0.9000246  2 0.6376203 0.6376203 0.562 to 1.25 1.63 to 1.77
+```
+
+Use `p_holm`, which is adjusted for testing several predictors. A value
+below 0.05 suggests that the event size may depend on the predictor. The
+columns `mu_range` and `sigma_range` show how much the event size would
+vary in the larger model.
+
+### Is there variation that the model does not capture?
+
+[`check_extra_variation()`](https://laszlopecze77.github.io/CPN/reference/check_extra_variation.md)
+compares the fitted model with one in which the event sizes within an
+observation can be correlated (`rho`), and tests whether `rho` is zero.
+
+``` r
+
+check_extra_variation(fit30)
+#           rho        LR   p_value
+# 1 -0.03438276 0.6446538 0.4220306
+```
+
+A p-value below 0.05 indicates that the model may not describe the
+variation well. Possible causes include dependent event sizes,
+non-Poisson event counts, an omitted predictor, event sizes that differ
+between observations, and non-normal event sizes. The test cannot tell
+which of these applies, so `rho` should not be read as a proven
+correlation.
+
+### Interpreting the checks
+
+With little data, a real problem can easily be missed. With a large
+sample, a very small departure can give a small p-value, so the size of
+the effect also matters.
+
 ## Likelihood and Information Criteria
 
 These metrics are useful for assessing and comparing model fit.

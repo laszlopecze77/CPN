@@ -89,6 +89,12 @@ Development dependencies:
 - [`bcpn()`](https://laszlopecze77.github.io/CPN/reference/bcpn.md) :
   Bayesian Compound Poisson-Normal (bCPN) Regression Model
 
+- [`check_constant_size()`](https://laszlopecze77.github.io/CPN/reference/check_constant_size.md)
+  : Check the assumption of a common event size
+
+- [`check_extra_variation()`](https://laszlopecze77.github.io/CPN/reference/check_extra_variation.md)
+  : Check for variation that the model does not capture
+
 - [`coef(`*`<cpn>`*`)`](https://laszlopecze77.github.io/CPN/reference/coef.cpn.md)
   : Extract coefficients from a Compound Poisson-Normal model
 

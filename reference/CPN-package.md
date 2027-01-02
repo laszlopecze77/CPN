@@ -18,6 +18,11 @@ Useful links:
 **Maintainer**: Laszlo Pecze <laszlopecze77@gmail.com>
 ([ORCID](https://orcid.org/0000-0002-7036-5756))
 
+Authors:
+
+- Laszlo Pecze <laszlopecze77@gmail.com>
+  ([ORCID](https://orcid.org/0000-0002-7036-5756))
+
 Other contributors:
 
 - François Collin <fca.collin@gmail.com>
