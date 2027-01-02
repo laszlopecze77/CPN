@@ -1,0 +1,65 @@
+\begin{thebibliography}{8}
+\newcommand{\enquote}[1]{``#1''}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi:\discretionary{}{}{}#1}\else
+  \providecommand{\doi}{doi:\discretionary{}{}{}\begingroup
+  \urlstyle{rm}\Url}\fi
+\providecommand{\eprint}[2][]{\url{#2}}
+
+\bibitem[{Delong \emph{et~al.}(2021)Delong, Lindholm, and
+  W{\"u}thrich}]{delong2021making}
+Delong {\L}, Lindholm M, W{\"u}thrich MV (2021).
+\newblock \enquote{Making Tweedie’s compound Poisson model more accessible.}
+\newblock \emph{European Actuarial Journal}, \textbf{11}(1), 185--226.
+
+\bibitem[{Foster and Bravington(2013)}]{foster2013poisson}
+Foster SD, Bravington MV (2013).
+\newblock \enquote{A Poisson--Gamma model for analysis of ecological
+  non-negative continuous data.}
+\newblock \emph{Environmental and ecological statistics}, \textbf{20}(4),
+  533--552.
+
+\bibitem[{Hu \emph{et~al.}(2024)Hu, Wang, Feng, Xu, Liu, Heidrich-O’Hare,
+  Chen, Yue, Zeng, Rong \emph{et~al.}}]{hu2024unified}
+Hu H, Wang X, Feng S, Xu Z, Liu J, Heidrich-O’Hare E, Chen Y, Yue M, Zeng L,
+  Rong Z, \emph{et~al.} (2024).
+\newblock \enquote{A unified model-based framework for doublet or multiplet
+  detection in single-cell multiomics data.}
+\newblock \emph{Nature Communications}, \textbf{15}(1), 5562.
+
+\bibitem[{Jackman(2024)}]{jackman2024pscl}
+Jackman S (2024).
+\newblock \emph{{pscl}: Classes and Methods for {R} Developed in the Political
+  Science Computational Laboratory}.
+\newblock University of Sydney, Sydney, Australia.
+\newblock R package version 1.5.9,
+  \urlprefix\url{https://github.com/atahk/pscl/}.
+
+\bibitem[{Nelder and Mead(1965)}]{nelder1965simplex}
+Nelder JA, Mead R (1965).
+\newblock \enquote{A simplex method for function minimization.}
+\newblock \emph{The computer journal}, \textbf{7}(4), 308--313.
+
+\bibitem[{{R Core Team}(2023)}]{Rcore}
+{R Core Team} (2023).
+\newblock \emph{R: A Language and Environment for Statistical Computing}.
+\newblock R Foundation for Statistical Computing, Vienna, Austria.
+\newblock \urlprefix\url{https://www.R-project.org/}.
+
+\bibitem[{Venables and Ripley(2002)}]{venables2002modern}
+Venables WN, Ripley BD (2002).
+\newblock \emph{Modern Applied Statistics with S}.
+\newblock Fourth edition. Springer, New York.
+\newblock ISBN 0-387-95457-0,
+  \urlprefix\url{https://www.stats.ox.ac.uk/pub/MASS4/}.
+
+\bibitem[{Zhang(2013)}]{zhang2013likelihood}
+Zhang Y (2013).
+\newblock \enquote{Likelihood-based and Bayesian methods for Tweedie compound
+  Poisson linear mixed models.}
+\newblock \emph{Statistics and Computing}, \textbf{23}, 743--757.
+
+\end{thebibliography}
