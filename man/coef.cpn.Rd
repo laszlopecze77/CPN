@@ -17,7 +17,8 @@ coefficients and the estimated distribution parameters \code{mu} and
 }
 \value{
 A named numeric vector of model coefficients. If \code{full = TRUE},
-includes \code{mu} and \code{sigma}.
+includes \code{mu}, \code{sigma} and, for the negative binomial family,
+\code{size}.
 }
 \description{
 Returns the estimated regression coefficients from a fitted Compound

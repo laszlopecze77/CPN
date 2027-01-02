@@ -4,12 +4,20 @@
 \alias{cpn_neg_log_likelihood}
 \title{Negative Log-Likelihood for Compound Poisson-Normal Regression}
 \usage{
-cpn_neg_log_likelihood(beta_mu_sigma, X, y, k_max = 10, offset = 0)
+cpn_neg_log_likelihood(
+  beta_mu_sigma,
+  X,
+  y,
+  k_max = 10,
+  offset = 0,
+  family = c("poisson", "negbin")
+)
 }
 \arguments{
 \item{beta_mu_sigma}{Numeric vector. Contains the regression coefficients
 for the log-link Poisson mean (\code{lambda}), followed by the mean (\code{mu})
-and standard deviation (\code{sigma}) of the Normal components.}
+and standard deviation (\code{sigma}) of the Normal components, and for
+\code{family = "negbin"} by the negative binomial \code{size}.}
 
 \item{X}{Numeric matrix. The design matrix for the regression model
 (rows = observations, columns = covariates).}
@@ -21,6 +29,9 @@ truncation in likelihood approximation (default is 10).}
 
 \item{offset}{Numeric. Offset added to the log of the Poisson mean
 (default is 0).}
+
+\item{family}{Distribution of the number of events, \code{"poisson"}
+(default) or \code{"negbin"}.}
 }
 \value{
 A numeric value giving the negative log-likelihood. Returns

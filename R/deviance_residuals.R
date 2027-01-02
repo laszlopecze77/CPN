@@ -1,13 +1,13 @@
 # Internal: deviance residuals for the CPN model.
 #
 # The unit deviance compares the fitted log-likelihood of an observation with
-# the largest value that any Poisson mean could give it (mu and sigma fixed).
-cpn_deviance_residuals <- function(y, lambda, mu, sigma, k_max) {
+# the largest value any mean could give it (mu, sigma and size fixed).
+cpn_deviance_residuals <- function(y, lambda, mu, sigma, k_max, size = NULL) {
   k <- seq_len(k_max)
 
   # Log-density of one non-zero observation, computed without underflow
   log_density <- function(y_i, lambda_i) {
-    terms <- stats::dpois(k, lambda_i, log = TRUE) +
+    terms <- log_count(k, lambda_i, size) +
       stats::dnorm(y_i, mean = k * mu, sd = sqrt(k) * sigma, log = TRUE)
     top <- max(terms)
     top + log(sum(exp(terms - top)))
@@ -17,8 +17,8 @@ cpn_deviance_residuals <- function(y, lambda, mu, sigma, k_max) {
   step <- grid[2] - grid[1]
 
   unit_deviance <- function(y_i, lambda_i) {
-    # P(Y = 0) = exp(-lambda) is largest (equal to 1) at lambda = 0
-    if (y_i == 0) return(2 * lambda_i)
+    # P(Y = 0) is largest (equal to 1) at lambda = 0
+    if (y_i == 0) return(-2 * log_count(0, lambda_i, size))
 
     profile <- function(t) log_density(y_i, exp(t))
     # A grid search first, because there can be more than one local maximum

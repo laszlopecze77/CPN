@@ -107,10 +107,8 @@ h_anova_comp <- function(...) {
   # Likelihood ratio statistic. It is not the difference in residual deviance,
   # because mu and sigma are re-estimated in every model
   dev_diff <- c(NA, 2 * diff(nll))
-  p_vals <- c(
-    NA,
-    stats::pchisq(dev_diff[-1], df_diff[-1], lower.tail = FALSE)
-  )
+  families <- vapply(models, cpn_family, character(1))
+  p_vals <- c(NA, comparison_p_values(dev_diff[-1], df_diff[-1], families))
 
   # Build comparison table
   structure(
@@ -125,6 +123,30 @@ h_anova_comp <- function(...) {
     ),
     class = c("anova.cpn", "data.frame")
   )
+}
+
+# Internal: the count distribution of a fitted model
+cpn_family <- function(x) if (is.null(x$family)) "poisson" else x$family
+
+# Internal: p-values for successive models, ordered from the largest to the
+# smallest. Poisson is the negative binomial
+# with infinite size, on the boundary of the parameter space, so going from one
+# to the other uses an equal mixture of chi-squared with df - 1 and df
+comparison_p_values <- function(statistic, df, families) {
+  larger <- families[-length(families)]
+  smaller <- families[-1]
+  if (any(larger == "poisson" & smaller == "negbin")) {
+    stop("A Poisson model cannot be larger than a negative binomial model")
+  }
+  p <- stats::pchisq(statistic, df, lower.tail = FALSE)
+  boundary <- larger == "negbin" & smaller == "poisson"
+  statistic <- pmax(statistic[boundary], 0)
+  fewer <- ifelse(df[boundary] > 1,
+                  stats::pchisq(statistic, df[boundary] - 1,
+                                lower.tail = FALSE),
+                  as.numeric(statistic == 0))
+  p[boundary] <- 0.5 * (fewer + p[boundary])
+  p
 }
 
 # The data for sequential refits: only the observations used in the full model,
@@ -178,7 +200,8 @@ h_anova_seq <- function(x) {
   # Intercept-only model
   null_formula <- stats::reformulate(c("1", offsets), response)
   environment(null_formula) <- environment(x$formula)
-  fit_prev <- cpn(null_formula, data = data, k_max = x$k_max)
+  fit_prev <- cpn(null_formula, data = data, k_max = x$k_max,
+                  family = cpn_family(x))
   dev_prev <- fit_prev$residual_deviance
   df_prev <- fit_prev$df_residual
   nll_prev <- fit_prev$neg_log_likelihood
@@ -199,7 +222,8 @@ h_anova_seq <- function(x) {
       c(term_labels[1:i], offsets), response
     )
     environment(current_formula) <- environment(x$formula)
-    fit_curr <- cpn(current_formula, data = data, k_max = x$k_max)
+    fit_curr <- cpn(current_formula, data = data, k_max = x$k_max,
+                    family = cpn_family(x))
 
     dev_curr <- fit_curr$residual_deviance
     df_curr <- fit_curr$df_residual

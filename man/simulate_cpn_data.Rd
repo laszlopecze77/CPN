@@ -4,7 +4,14 @@
 \alias{simulate_cpn_data}
 \title{Simulate Data from a Compound Poisson-Normal Model}
 \usage{
-simulate_cpn_data(n = 100, beta = c(0.5, -0.3, 0.7), mu = 1, sigma = 2)
+simulate_cpn_data(
+  n = 100,
+  beta = c(0.5, -0.3, 0.7),
+  mu = 1,
+  sigma = 2,
+  family = c("poisson", "negbin"),
+  size = 1
+)
 }
 \arguments{
 \item{n}{Integer. Number of observations to simulate. Default is 100.}
@@ -18,6 +25,11 @@ Default is 1.}
 
 \item{sigma}{Numeric. Standard deviation of the Normal distribution
 for each event. Default is 2.}
+
+\item{family}{Distribution of the number of events, \code{"poisson"}
+(default) or \code{"negbin"}.}
+
+\item{size}{Negative binomial size, used only if \code{family = "negbin"}.}
 }
 \value{
 A \code{data.frame} with \code{n} rows and 3 columns:

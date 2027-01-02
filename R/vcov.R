@@ -42,20 +42,22 @@
 #' @importFrom numDeriv hessian
 #' @export
 vcov.cpn <- function(object, ...) {
-  # Full parameter vector (coefficients + mu + sigma)
-  full_params <- c(object$coefficients, object$mu, object$sigma)
+  # Full parameter vector (coefficients, mu, sigma and, if present, size)
+  full_params <- c(object$coefficients, object$mu, object$sigma, object$size)
+  family <- if (is.null(object$size)) "poisson" else "negbin"
 
   # Compute Hessian
   offset <- stats::model.offset(object$model)
   if (is.null(offset)) offset <- 0
-  H <- numDeriv::hessian(                  # nolint
-    cpn_neg_log_likelihood,
-    x = full_params,
+  h <- cpn_hessian(
+    full_params,
     X = stats::model.matrix(object$terms, object$model),   # nolint
     y = stats::model.response(object$model),
     k_max = object$k_max,
-    offset = offset
+    offset = offset,
+    family = family
   )
+  H <- h$H[h$free, h$free, drop = FALSE] # nolint
 
   # Check Hessian validity
   if (any(!is.finite(H)) ||
@@ -67,7 +69,8 @@ vcov.cpn <- function(object, ...) {
   }
 
   # Return named variance-covariance matrix
-  V <- solve(H)              # nolint
+  V <- matrix(NA_real_, length(full_params), length(full_params)) # nolint
+  V[h$free, h$free] <- solve(H) # nolint
   dimnames(V) <- list(names(full_params), names(full_params))  # nolint
   V
 }

@@ -23,5 +23,6 @@ update.cpn <- function(object, new_formula = . ~ ., data = NULL, ...) {
   new_data <- if (!is.null(data)) data else object$data
   args <- list(...)
   if (is.null(args$k_max)) args$k_max <- object$k_max
+  if (is.null(args$family)) args$family <- cpn_family(object)
   do.call(cpn, c(list(new_formula, data = new_data), args))
 }

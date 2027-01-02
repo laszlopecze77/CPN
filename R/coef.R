@@ -11,11 +11,12 @@
 #' @param ... Additional arguments (currently ignored).
 #'
 #' @return A named numeric vector of model coefficients. If \code{full = TRUE},
-#'   includes \code{mu} and \code{sigma}.
+#'   includes \code{mu}, \code{sigma} and, for the negative binomial family,
+#'   \code{size}.
 #' @export
 coef.cpn <- function(object, full = TRUE, ...) {
   if (full) {
-    return(c(object$coefficients, object$mu, object$sigma))
+    return(c(object$coefficients, object$mu, object$sigma, object$size))
   }
   object$coefficients
 }

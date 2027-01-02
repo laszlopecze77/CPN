@@ -26,6 +26,9 @@
 #' @export
 check_constant_size <- function(fit) {
   if (!inherits(fit, "cpn")) stop("fit must be a cpn object")
+  if (cpn_family(fit) != "poisson") {
+    stop("check_constant_size() supports only family = \"poisson\"")
+  }
   mf <- fit$model
   factors <- attr(attr(mf, "terms"), "factors")
   if (length(factors) == 0) stop("The model has no predictors to check")

@@ -23,6 +23,7 @@ print.cpn <- function(x, ...) {
 
   cat(sprintf("\nmu: %.4f\n", x$mu))
   cat(sprintf("sigma: %.4f\n", x$sigma))
+  if (!is.null(x$size)) cat(sprintf("size (negative binomial): %.4f\n", x$size))
 
   cat(sprintf("\nResidual deviance: %.2f on %d degrees of freedom\n",
               x$residual_deviance, x$df_residual))
