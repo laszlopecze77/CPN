@@ -204,6 +204,50 @@ plot(fit30, which = "qq")
 residuals(fit30)[1:10]
 ```
 
+## Checking Model Assumptions
+
+Two functions help to check whether the model is suitable for the data. In both,
+a p-value below 0.05 indicates a possible problem. A larger p-value means that
+no evidence of a problem was found, not that the assumption has been proven.
+
+### Is the event size common to all observations?
+
+The model lets predictors change only the event rate, and assumes that `mu` and
+`sigma` are the same for all observations. For each predictor,
+`check_constant_size()` compares the fitted model with one in which `mu` and
+`sigma` can also depend on that predictor, using a likelihood ratio test.
+
+```{r check-size}
+check_constant_size(fit30)
+```
+
+Use `p_holm`, which is adjusted for testing several predictors. A value below
+0.05 suggests that the event size may depend on the predictor. The columns
+`mu_range` and `sigma_range` show how much the event size would vary in the
+larger model.
+
+### Is there variation that the model does not capture?
+
+`check_extra_variation()` compares the fitted model with one in which the event
+sizes within an observation can be correlated (`rho`), and tests whether `rho`
+is zero.
+
+```{r check-variation}
+check_extra_variation(fit30)
+```
+
+A p-value below 0.05 indicates that the model may not describe the variation
+well. Possible causes include dependent event sizes, non-Poisson event counts,
+an omitted predictor, event sizes that differ between observations, and
+non-normal event sizes. The test cannot tell which of these applies, so `rho`
+should not be read as a proven correlation.
+
+### Interpreting the checks
+
+With little data, a real problem can easily be missed. With a large sample, a
+very small departure can give a small p-value, so the size of the effect also
+matters. 
+
 ## Likelihood and Information Criteria
 
 These metrics are useful for assessing and comparing model fit. `logLik()` gives the log-likelihood, `AIC()` the Akaike Information Criterion (lower values indicate a better trade-off between fit and model complexity), and `vcov()` returns the variance-covariance matrix of the parameters.

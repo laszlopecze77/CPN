@@ -19,34 +19,44 @@ S3method(update,cpn)
 S3method(vcov,cpn)
 export(BIC.cpn)
 export(bcpn)
+export(check_constant_size)
+export(check_extra_variation)
 export(cpn)
 export(cpn_neg_log_likelihood)
 export(simulate_cpn_data)
 importFrom(Rdpack,reprompt)
-importFrom(emmeans,emm_basis)
-importFrom(emmeans,recover_data)
-importFrom(graphics,abline)
-importFrom(graphics,legend)
-importFrom(graphics,lines)
-importFrom(graphics,text)
+importFrom(emmeans,
+  emm_basis,
+  recover_data
+)
+importFrom(graphics,
+  abline,
+  legend,
+  lines,
+  text
+)
 importFrom(numDeriv,hessian)
-importFrom(rjags,coda.samples)
-importFrom(rjags,jags.model)
-importFrom(stats,.getXlevels)
-importFrom(stats,AIC)
-importFrom(stats,as.formula)
-importFrom(stats,delete.response)
-importFrom(stats,dnorm)
-importFrom(stats,dpois)
-importFrom(stats,model.frame)
-importFrom(stats,model.matrix)
-importFrom(stats,model.response)
-importFrom(stats,optim)
-importFrom(stats,qnorm)
-importFrom(stats,rnorm)
-importFrom(stats,sd)
-importFrom(stats,setNames)
-importFrom(stats,terms)
-importFrom(stats,update)
-importFrom(stats,vcov)
+importFrom(rjags,
+  coda.samples,
+  jags.model
+)
+importFrom(stats,
+  .getXlevels,
+  AIC,
+  as.formula,
+  delete.response,
+  dnorm,
+  dpois,
+  model.frame,
+  model.matrix,
+  model.response,
+  optim,
+  qnorm,
+  rnorm,
+  sd,
+  setNames,
+  terms,
+  update,
+  vcov
+)
 importFrom(stats4,BIC)
