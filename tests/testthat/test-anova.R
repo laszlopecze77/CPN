@@ -49,7 +49,7 @@ test_that(
 
     # There should be 1 row for residuals + 1 per term
     expect_equal(nrow(aov_seq), 3)
-    expect_equal(aov_seq$Term[1], "Residuals")
+    expect_equal(aov_seq$Term[1], "NULL")
     expect_equal(sort(aov_seq$Term[-1]), sort(c("x1", "x2")))
 
     # Residual deviance should decrease
@@ -75,7 +75,7 @@ test_that(
       )
     )
 
-    # First row (Residuals) should have NA for test columns
+    # First row (NULL) should have NA for test columns
     expect_true(
       all(
         is.na(aov_seq[1, c("Df", "Deviance", "Pr(>Chi)")])
@@ -83,3 +83,13 @@ test_that(
     )
   }
 )
+
+test_that("anova and cpn agree on the null model degrees of freedom", {
+  set.seed(1)
+  d <- simulate_cpn_data()
+  fit <- suppressWarnings(cpn(y ~ x1 + x2, data = d))
+  tab <- anova(fit)
+  expect_equal(fit$df_null, nrow(d) - 3)
+  expect_equal(tab$`Resid. Df`[1], fit$df_null)
+  expect_equal(tab$`Resid. Df`[nrow(tab)], fit$df_residual)
+})
