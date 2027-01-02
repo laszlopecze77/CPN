@@ -10,6 +10,9 @@
 
 ## Citation
 
+Source:
+[`DESCRIPTION`](https://github.com/laszlopecze77/CPN/blob/main/DESCRIPTION)
+
 Pecze L (2027). *CPN: Compound Poisson-Normal Regression*. R package
 version 0.1.0, <https://laszlopecze77.github.io/CPN/>.
 
