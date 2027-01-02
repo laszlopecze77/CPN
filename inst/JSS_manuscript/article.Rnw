@@ -171,6 +171,36 @@ The fitted model returns an object of class \class{cpn} containing estimated coe
 
 
 
+\subsection{Model assumptions} \label{sec:assumptions}
+
+Inference from the CPN model relies on the following assumptions:
+\begin{itemize}
+\item Given the covariates, the number of events $N_i$ follows a Poisson distribution.
+\item The event sizes $Z_{ij}$ are normally distributed.
+\item The parameters $\mu$ and $\sigma$ are common to all observations, so that covariates change only the event rate.
+\item The event sizes within an observation are independent of each other and of $N_i$.
+\item The covariates act log-linearly on $\lambda_i$, and no important predictor is omitted.
+\item The observations are independent.
+\end{itemize}
+Consequently, $y_i = 0$ corresponds to the absence of events (apart from events with sizes summing to zero, which has probability zero), and
+\begin{equation} \label{eq:moments}
+\mathrm{E}(y_i) = \lambda_i \mu, \qquad \mathrm{Var}(y_i) = \lambda_i (\mu^2 + \sigma^2).
+\end{equation}
+In addition, the truncation limit \code{k_max} has to be large enough for the numerical approximation to be accurate.
+
+\subsection{Checking the assumptions} \label{sec:checks}
+
+Two likelihood ratio tests are available as diagnostics. The function \fct{check\_constant\_size} considers one predictor at a time and compares the fitted model with a model in which $\mu$ and $\log(\sigma)$ also depend linearly on that predictor. The resulting $p$~values are adjusted by the method of Holm.
+
+The function \fct{check\_extra\_variation} compares the fitted model with a model in which any two event sizes of the same observation have correlation $\rho$, so that
+\begin{equation} \label{eq:rho}
+\mathrm{Var}(y_i \mid N_i = k) = k \sigma^2 \{1 + (k - 1) \rho\},
+\end{equation}
+and tests the hypothesis $\rho = 0$. As only the totals are observed, this is an indirect test. A significant result can be caused by dependent event sizes, non-Poisson counts, omitted predictors, event sizes that differ between observations, or non-normal event sizes, and the test cannot distinguish between these causes.
+
+For both functions, a small $p$~value indicates a possible problem. A large $p$~value means that no evidence of a problem was found, not that the assumptions hold. The tests can have low power in small samples, and they do not examine the independence of the observations.
+
+
 %% -- Illustrations ------------------------------------------------------------
 
 %% - Virtually all JSS manuscripts list source code along with the generated
@@ -262,6 +292,16 @@ For hypothesis testing, a Type I analysis of deviance evaluates the incremental 
 <<anova>>=
 anova(fit)
 @
+%
+The assumptions described in Section~\ref{sec:checks} can be examined as follows. For these checks the model is refitted with a larger truncation limit:
+%
+<<checks>>=
+fit30 <- cpn(y ~ x1 + x2, data = data, k_max = 30)
+check_constant_size(fit30)
+check_extra_variation(fit30)
+@
+%
+At the 5\% level, neither check indicates a problem, in line with data simulated from the model.
 %
 Finally, predictions can be generated on new data or the original dataset using the \fct{predict()} method:
 %
