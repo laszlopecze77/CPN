@@ -19,9 +19,9 @@ residuals.cpn <- function(object, type = c("deviance", "raw"), ...) {
   type <- match.arg(type)
 
   if (type == "deviance") {
-    return(object$deviance_residuals)
+    object$deviance_residuals
   } else if (type == "raw") {
     response <- stats::model.response(object$model)
-    return(response - object$fitted_values)
+    response - object$fitted_values
   }
 }
