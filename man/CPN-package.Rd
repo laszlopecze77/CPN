@@ -18,6 +18,11 @@ Useful links:
 \author{
 \strong{Maintainer}: Laszlo Pecze \email{laszlopecze77@gmail.com} (\href{https://orcid.org/0000-0002-7036-5756}{ORCID})
 
+Authors:
+\itemize{
+  \item Laszlo Pecze \email{laszlopecze77@gmail.com} (\href{https://orcid.org/0000-0002-7036-5756}{ORCID})
+}
+
 Other contributors:
 \itemize{
   \item François Collin \email{fca.collin@gmail.com} (\href{https://orcid.org/0000-0003-0524-5755}{ORCID}) [contributor]

@@ -38,6 +38,6 @@ Suggests:
     tools
 SystemRequirements: JAGS (>= 5.0.0)
 VignetteBuilder: knitr
-RoxygenNote: 7.3.2
 RdMacros: Rdpack
 URL: https://laszlopecze77.github.io/CPN/
+Config/roxygen2/version: 8.1.2
