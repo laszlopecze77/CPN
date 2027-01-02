@@ -52,7 +52,8 @@ Supports intercept-only or single binary factor models.</p>
 <span>  n_chains <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  k_max <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  priors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>beta_0 <span class="op">=</span> <span class="st">"dnorm(0, 0.000001)"</span>, beta_1 <span class="op">=</span> <span class="st">"dnorm(0, 0.00001)"</span>, mu <span class="op">=</span></span>
-<span>    <span class="st">"dnorm(0, 0.000000001)"</span>, sigma <span class="op">=</span> <span class="st">"dgamma(0.01, 0.01)"</span><span class="op">)</span></span>
+<span>    <span class="st">"dnorm(0, 0.000000001)"</span>, sigma <span class="op">=</span> <span class="st">"dgamma(0.01, 0.01)"</span><span class="op">)</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -99,6 +100,12 @@ strings. Defaults are:</p><ul><li><p><code>beta_0</code>: prior for intercept (d
 <code>"dgamma(0.01, 0.01)"</code>)</p></li>
 </ul><p>The priors for <code>mu</code> and <code>sigma</code> apply to <code>y / sd(y)</code>,
 not to <code>y</code> in its original units.</p></dd>
+
+
+<dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
+<dd><p>Optional single integer. With the same seed, data, arguments and
+software versions, the results are identical. The state of R's random
+number generator is not changed.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -151,20 +158,20 @@ mean is large.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    plus standard error of the mean:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               Mean     SD Naive SE Time-series SE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Diff        -1.285 0.5090 0.003599       0.006247</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[1]  2.844 0.4946 0.003497       0.004296</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[2]  1.559 0.3464 0.002449       0.003567</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu           1.838 0.2879 0.002036       0.003987</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sigma        2.523 0.2922 0.002066       0.004534</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Diff        -1.267 0.5117 0.003618       0.006621</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[1]  2.837 0.4919 0.003478       0.004339</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[2]  1.570 0.3524 0.002492       0.003858</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu           1.836 0.2844 0.002011       0.004083</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sigma        2.521 0.2928 0.002070       0.004544</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2. Quantiles for each variable:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                2.5%    25%    50%    75%   97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Diff        -2.3268 -1.617 -1.268 -0.937 -0.3289</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[1]  1.9439  2.501  2.818  3.160  3.8824</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[2]  0.9615  1.312  1.534  1.774  2.3137</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu           1.3086  1.639  1.824  2.021  2.4334</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> sigma        2.0156  2.316  2.498  2.708  3.1523</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               2.5%    25%    50%     75%   97.5%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Diff        -2.315 -1.597 -1.252 -0.9198 -0.3014</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[1]  1.959  2.491  2.811  3.1480  3.8847</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Expected[2]  0.972  1.319  1.539  1.7896  2.3450</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu           1.315  1.641  1.824  2.0196  2.4307</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sigma        2.020  2.312  2.497  2.7022  3.1657</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

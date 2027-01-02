@@ -14,7 +14,8 @@ bcpn(
   n_chains = 1,
   k_max = NULL,
   priors = list(beta_0 = "dnorm(0, 0.000001)", beta_1 = "dnorm(0, 0.00001)", mu =
-    "dnorm(0, 0.000000001)", sigma = "dgamma(0.01, 0.01)")
+    "dnorm(0, 0.000000001)", sigma = "dgamma(0.01, 0.01)"),
+  seed = NULL
 )
 ```
 
@@ -62,6 +63,12 @@ bcpn(
 
   The priors for `mu` and `sigma` apply to `y / sd(y)`, not to `y` in
   its original units.
+
+- seed:
+
+  Optional single integer. With the same seed, data, arguments and
+  software versions, the results are identical. The state of R's random
+  number generator is not changed.
 
 ## Value
 
@@ -117,19 +124,19 @@ summary(fit)
 #>    plus standard error of the mean:
 #> 
 #>               Mean     SD Naive SE Time-series SE
-#> Diff        -1.285 0.5090 0.003599       0.006247
-#> Expected[1]  2.844 0.4946 0.003497       0.004296
-#> Expected[2]  1.559 0.3464 0.002449       0.003567
-#> mu           1.838 0.2879 0.002036       0.003987
-#> sigma        2.523 0.2922 0.002066       0.004534
+#> Diff        -1.267 0.5117 0.003618       0.006621
+#> Expected[1]  2.837 0.4919 0.003478       0.004339
+#> Expected[2]  1.570 0.3524 0.002492       0.003858
+#> mu           1.836 0.2844 0.002011       0.004083
+#> sigma        2.521 0.2928 0.002070       0.004544
 #> 
 #> 2. Quantiles for each variable:
 #> 
-#>                2.5%    25%    50%    75%   97.5%
-#> Diff        -2.3268 -1.617 -1.268 -0.937 -0.3289
-#> Expected[1]  1.9439  2.501  2.818  3.160  3.8824
-#> Expected[2]  0.9615  1.312  1.534  1.774  2.3137
-#> mu           1.3086  1.639  1.824  2.021  2.4334
-#> sigma        2.0156  2.316  2.498  2.708  3.1523
+#>               2.5%    25%    50%     75%   97.5%
+#> Diff        -2.315 -1.597 -1.252 -0.9198 -0.3014
+#> Expected[1]  1.959  2.491  2.811  3.1480  3.8847
+#> Expected[2]  0.972  1.319  1.539  1.7896  2.3450
+#> mu           1.315  1.641  1.824  2.0196  2.4307
+#> sigma        2.020  2.312  2.497  2.7022  3.1657
 #> 
 ```
