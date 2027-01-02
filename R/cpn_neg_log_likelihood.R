@@ -5,7 +5,8 @@
 #'
 #' @param beta_mu_sigma Numeric vector. Contains the regression coefficients
 #'   for the log-link Poisson mean (`lambda`), followed by the mean (`mu`)
-#'   and standard deviation (`sigma`) of the Normal components.
+#'   and standard deviation (`sigma`) of the Normal components, and for
+#'   \code{family = "negbin"} by the negative binomial `size`.
 #' @param X Numeric matrix. The design matrix for the regression model
 #'   (rows = observations, columns = covariates).
 #' @param y Numeric vector. The observed responses.
@@ -13,6 +14,8 @@
 #'   truncation in likelihood approximation (default is 10).
 #' @param offset Numeric. Offset added to the log of the Poisson mean
 #'   (default is 0).
+#' @param family Distribution of the number of events, \code{"poisson"}
+#'   (default) or \code{"negbin"}.
 #'
 #' @return A numeric value giving the negative log-likelihood. Returns
 #'   `Inf` if invalid parameters are provided or numerical issues occur.
@@ -33,7 +36,9 @@ cpn_neg_log_likelihood <- function(beta_mu_sigma,
                                    X, # nolint
                                    y,
                                    k_max = 10,
-                                   offset = 0) {
+                                   offset = 0,
+                                   family = c("poisson", "negbin")) {
+  family <- match.arg(family)
   stopifnot(
     !is.na(beta_mu_sigma),
     is.numeric(beta_mu_sigma),
@@ -50,19 +55,25 @@ cpn_neg_log_likelihood <- function(beta_mu_sigma,
 
   if (sigma <= 0) return(Inf)       # Penalize invalid sigma
 
+  size <- NULL
+  if (family == "negbin") {
+    size <- beta_mu_sigma[p + 3]
+    if (size <= 0) return(Inf)
+  }
+
   # Linear predictor for lambda (log-link)
   eta <- X %*% beta + offset
   lambda_vec <- as.vector(exp(eta))  # Observation-specific lambda
 
-  # Log-likelihood: log P(N = 0) = -lambda for zeros, otherwise a
-  # log-sum-exp over a matrix (observations x k) of Poisson-Normal terms
+  # Log-likelihood: log P(N = 0) for zeros, otherwise a log-sum-exp over a
+  # matrix (observations x k) of count-Normal terms
   zero <- y == 0
-  loglik <- -sum(lambda_vec[zero])
+  loglik <- sum(log_count(0, lambda_vec[zero], size))
   nz <- which(!zero)
   if (length(nz) > 0) {
     k <- rep(seq_len(k_max), each = length(nz))
     log_terms <- matrix(
-      stats::dpois(k, lambda_vec[nz], log = TRUE) +
+      log_count(k, lambda_vec[nz], size) +
         stats::dnorm(y[nz], mean = k * mu, sd = sqrt(k) * sigma, log = TRUE),
       nrow = length(nz)
     )
@@ -75,4 +86,11 @@ cpn_neg_log_likelihood <- function(beta_mu_sigma,
   if (!is.finite(loglik)) return(Inf)
 
   -loglik
+}
+
+# Internal: log probability of k events with mean lambda. Poisson if size is
+# NULL, negative binomial otherwise
+log_count <- function(k, lambda, size = NULL) {
+  if (is.null(size)) return(stats::dpois(k, lambda, log = TRUE))
+  stats::dnbinom(k, size = size, mu = lambda, log = TRUE)
 }

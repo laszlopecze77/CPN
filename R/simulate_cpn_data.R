@@ -18,6 +18,10 @@
 #' @param sigma Numeric. Standard deviation of the Normal distribution
 #'   for each event. Default is 2.
 #'
+#' @param family Distribution of the number of events, \code{"poisson"}
+#'   (default) or \code{"negbin"}.
+#' @param size Negative binomial size, used only if \code{family = "negbin"}.
+#'
 #' @return A \code{data.frame} with \code{n} rows and 3 columns:
 #'   \describe{
 #'     \item{y}{Numeric response variable generated from the CPN model.}
@@ -35,7 +39,10 @@
 simulate_cpn_data <- function(n = 100,
                               beta = c(0.5, -0.3, 0.7),
                               mu = 1,
-                              sigma = 2) {
+                              sigma = 2,
+                              family = c("poisson", "negbin"),
+                              size = 1) {
+  family <- match.arg(family)
   # Simulate predictors
   x1 <- factor(sample(c("A", "B"), size = n, replace = TRUE))  # Categorical
   x2 <- rnorm(n)  # Continuous
@@ -50,7 +57,11 @@ simulate_cpn_data <- function(n = 100,
   # Simulate response variable
   y <- numeric(n)
   for (i in 1:n) {
-    k <- stats::rpois(1, lambda[i])
+    k <- if (family == "poisson") {
+      stats::rpois(1, lambda[i])
+    } else {
+      stats::rnbinom(1, size = size, mu = lambda[i])
+    }
     if (k > 0) {
       y[i] <- sum(stats::rnorm(k, mean = mu, sd = sigma))
     } else {

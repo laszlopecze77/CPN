@@ -4,7 +4,14 @@
 \alias{cpn}
 \title{Compound Poisson-Normal Regression}
 \usage{
-cpn(formula, data = NULL, mu_init = NULL, sigma_init = NULL, k_max = 10)
+cpn(
+  formula,
+  data = NULL,
+  mu_init = NULL,
+  sigma_init = NULL,
+  k_max = 10,
+  family = c("poisson", "negbin")
+)
 }
 \arguments{
 \item{formula}{A formula specifying the model, e.g., \code{y ~ x1 + x2}.}
@@ -23,13 +30,20 @@ If \code{NULL}, moment-based starting values are used.}
 convolution. Should be between 10 and 100. Default is 10. If it is too
 small, estimates may be biased, even for Poisson means around 10. A
 warning is given when this is detected; refit with \code{k_max = 100} and
-compare the results.}
+compare the results. With \code{family = "negbin"}, whose counts have longer
+tails, values up to 500 are allowed.}
+
+\item{family}{Distribution of the number of events: \code{"poisson"}
+(default) or \code{"negbin"}, a negative binomial with mean \code{lambda}
+and variance \code{lambda + lambda^2 / size}.}
 }
 \value{
 An object of class \code{"cpn"} containing the following components:
 \item{coefficients}{Estimated regression coefficients.}
 \item{mu}{Estimated mean of the Normal component.}
 \item{sigma}{Estimated standard deviation of the Normal component.}
+\item{size}{Estimated negative binomial size, \code{NULL} for Poisson.}
+\item{family}{The distribution of the number of events.}
 \item{se}{Standard errors of the estimated parameters.}
 \item{model}{The model frame used.}
 \item{terms}{The terms object from the model.}
@@ -66,6 +80,12 @@ method. Standard errors are computed via the observed information matrix
 using numerical Hessian. If the Hessian is singular or not positive
 definite, a warning is issued and standard errors are returned as \code{NA}.
 Rank-deficient design matrices are rejected.
+
+With \code{family = "negbin"} the covariates still act on the log of the mean
+number of events, and \code{size} is common to all observations. As
+\code{size} grows the model approaches the Poisson one. If the estimate
+exceeds 1000, a warning is given, the standard error of \code{size} is
+\code{NA} and the other standard errors treat \code{size} as fixed.
 }
 \examples{
 set.seed(123)

@@ -62,6 +62,7 @@ summary.cpn <- function(object, ...) {
     deviance_summary = dev_summary,
     mu = object$mu,
     sigma = object$sigma,
+    size = object$size,
     null_deviance = object$null_deviance,
     residual_deviance = object$residual_deviance,
     df_null = object$df_null,
@@ -96,6 +97,9 @@ print.summary.cpn <- function(x, ...) {
 
   cat(sprintf("\nEstimated mu parameter: %.4f\n", x$mu))
   cat(sprintf("Estimated sigma parameter: %.4f\n", x$sigma))
+  if (!is.null(x$size)) {
+    cat(sprintf("Estimated negative binomial size: %.4f\n", x$size))
+  }
 
   cat(sprintf("\nNull deviance: %.2f on %d degrees of freedom\n",
               x$null_deviance, x$df_null))

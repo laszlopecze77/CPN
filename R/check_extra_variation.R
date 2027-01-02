@@ -35,6 +35,9 @@
 #' @export
 check_extra_variation <- function(fit) {
   if (!inherits(fit, "cpn")) stop("fit must be a cpn object")
+  if (cpn_family(fit) != "poisson") {
+    stop("check_extra_variation() supports only family = \"poisson\"")
+  }
   if (fit$k_max < 2) stop("Refit with k_max of at least 2")
   mf <- fit$model
   X <- stats::model.matrix(attr(mf, "terms"), data = mf) # nolint
