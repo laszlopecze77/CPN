@@ -10,7 +10,7 @@
 options(prompt = "R> ", continue = "+  ", width = 70, useFancyQuotes = FALSE)
 @
 
-\author{Laszlo Pecze~\orcidlink{0000-0002-7036-5756}\\Ironwood Pharma
+\author{Laszlo Pecze~\orcidlink{0000-0002-7036-5756}\\Independent Scientist
    \And Fran\c{c}ois Collin~\orcidlink{0000-0003-0524-5755}\\Ironwood Pharma}
 \Plainauthor{Laszlo Pecze, Francois Collin}
 
@@ -27,6 +27,7 @@ Many responses are totals of a random number of continuous contributions: they a
 
 \Address{
   Laszlo Pecze\\
+  Independent Scientist\\
   E-mail: \email{laszlopecze77@gmail.com}
 }
 
@@ -222,6 +223,10 @@ The results in this paper were obtained using \Sexpr{R.version.string} with the 
 \begin{Code}
 remotes::install_github("laszlopecze77/CPN")
 \end{Code}
+
+\section*{Acknowledgments}
+
+This work was supported by Ironwood Pharma.
 
 \bibliography{references}
 
