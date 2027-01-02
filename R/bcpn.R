@@ -27,6 +27,10 @@
 #'   The priors for \code{mu} and \code{sigma} apply to \code{y / sd(y)},
 #'   not to \code{y} in its original units.
 #'
+#' @param seed Optional single integer. With the same seed, data, arguments and
+#'   software versions, the results are identical. The state of R's random
+#'   number generator is not changed.
+#'
 #' @return An \code{mcmc.list} object from the \code{coda} package containing
 #'   posterior samples for monitored parameters (including \code{mu},
 #'   \code{sigma}, \code{Expected}, and \code{Diff} if applicable).
@@ -71,7 +75,8 @@ bcpn <- function(formula,
                    beta_1 = "dnorm(0, 0.00001)",
                    mu = "dnorm(0, 0.000000001)",
                    sigma = "dgamma(0.01, 0.01)"
-                 )) {
+                 ),
+                 seed = NULL) {
 
   stopifnot(
     inherits(formula, "formula"),
@@ -184,6 +189,14 @@ bcpn <- function(formula,
     stop("Package 'rjags' required.")
   }
 
+  if (!is.null(seed)) {
+    # Seed R for the starting values and leave the caller's RNG state as it was
+    old_rng <- get0(".Random.seed", globalenv(), inherits = FALSE)
+    on.exit(restore_rng(old_rng))
+    set.seed(seed)
+    inits <- seeded_inits(inits, seed)
+  }
+
   model <- rjags::jags.model(textConnection(model_cpn),
                              data = data_list,
                              inits = inits
@@ -200,6 +213,26 @@ bcpn <- function(formula,
   samples
 }
 
+
+# Internal: give every chain its own JAGS seed, derived from seed
+seeded_inits <- function(inits, seed) {
+  force(inits)
+  chain <- 0
+  function() {
+    chain <<- chain + 1
+    c(inits(), list(.RNG.name = "base::Mersenne-Twister",
+                    .RNG.seed = seed + chain - 1))
+  }
+}
+
+# Internal: restore the state of R's random number generator
+restore_rng <- function(state) {
+  if (is.null(state)) {
+    rm(".Random.seed", envir = globalenv())
+  } else {
+    assign(".Random.seed", state, envir = globalenv())
+  }
+}
 
 # Internal: convert samples from the y / sd(y) scale back to the units of y
 rescale_samples <- function(samples, s) {
@@ -233,5 +266,3 @@ check_mixing <- function(samples, n_chains) {
             round(ess), ", lambda about ", round(lambda), "). ", advice)
   }
 }
-
-

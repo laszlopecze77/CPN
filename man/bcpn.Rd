@@ -12,7 +12,8 @@ bcpn(
   n_chains = 1,
   k_max = NULL,
   priors = list(beta_0 = "dnorm(0, 0.000001)", beta_1 = "dnorm(0, 0.00001)", mu =
-    "dnorm(0, 0.000000001)", sigma = "dgamma(0.01, 0.01)")
+    "dnorm(0, 0.000000001)", sigma = "dgamma(0.01, 0.01)"),
+  seed = NULL
 )
 }
 \arguments{
@@ -45,6 +46,10 @@ strings. Defaults are:
 }
 The priors for \code{mu} and \code{sigma} apply to \code{y / sd(y)},
 not to \code{y} in its original units.}
+
+\item{seed}{Optional single integer. With the same seed, data, arguments and
+software versions, the results are identical. The state of R's random
+number generator is not changed.}
 }
 \value{
 An \code{mcmc.list} object from the \code{coda} package containing

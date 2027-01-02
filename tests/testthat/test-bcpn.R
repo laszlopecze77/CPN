@@ -142,3 +142,21 @@ test_that("bcpn warns only when mu is poorly estimated", {
   expect_warning(bcpn(y ~ 1, data = sim(30), n_iter = 5000, n_chains = 3),
                  "poorly estimated")
 })
+
+test_that("bcpn is reproducible with a seed and keeps R's RNG state", {
+  set.seed(1)
+  d <- simulate_cpn_data()
+  run <- function(seed) {
+    fit <- suppressWarnings(bcpn(y ~ x1, data = d, n_iter = 500,
+                                 burn_in = 500, n_chains = 2, seed = seed))
+    as.matrix(fit)
+  }
+  set.seed(10)
+  first <- run(42)
+  after <- stats::runif(1)
+  set.seed(99)
+  expect_identical(run(42), first)
+  expect_false(identical(run(43), first))
+  set.seed(10)
+  expect_identical(stats::runif(1), after)
+})

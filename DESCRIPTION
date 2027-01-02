@@ -41,3 +41,4 @@ VignetteBuilder: knitr
 RdMacros: Rdpack
 URL: https://laszlopecze77.github.io/CPN/
 Config/roxygen2/version: 8.1.2
+BugReports: https://github.com/laszlopecze77/CPN/issues
